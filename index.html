@@ -104,6 +104,7 @@
       <a onclick="switchTab('catalog')" id="nav-catalog">Занятия</a>
       <a onclick="switchTab('reviews')" id="nav-reviews">Отзывы</a>
       <a onclick="switchTab('partners')" id="nav-partners">Для студий</a>
+      <a onclick="switchTab('auth')" id="nav-auth">Войти</a>
     </nav>
     <a class="saved-link" onclick="switchTab('saved')">♡ <span>Мой выбор</span><b id="saved-count">0</b></a>
   </header>
@@ -197,6 +198,7 @@
           <h2>Почему 20% и оплата за результат?</h2>
           <p style="font-size:15px; margin-bottom:20px;">Мы не берем денег за само размещение каталога. Вы платите комиссию только тогда, когда родитель реально оплачивает и приводит ребенка. Это выгодно вам: вы получаете клиента «под ключ».</p>
           <p style="font-size:15px;">Почему именно 20%? Это сбалансированная ставка. Она покрывает наши затраты на маркетинг, привлечение родителей и поддержку сервиса, но при этом оставляет студиям <strong>80% выручки</strong> с каждого приведенного клиента.</p>
+          <a class="btn" style="margin-top:20px;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
         </div>
         <div style="background:var(--sage); padding:35px; border-radius:7px;">
           <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted);">Комиссия сервиса</span>
@@ -204,19 +206,6 @@
           <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Стоимость занятия</span><span>1 500 ₽</span></div>
           <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Ваша выручка</span><span>1 200 ₽</span></div>
         </div>
-      </section>
-
-      <section style="background:#fff; border-radius:12px; padding:40px; margin-bottom:80px;">
-        <span class="eyebrow">Продвижение</span>
-        <h2>Рекомендации на платформе</h2>
-        <p style="font-size:14px; margin-bottom:20px;">В каталоге есть блок занятий с пометкой <strong>«Рекомендуем»</strong>. Это не навязчивая реклама, а инструмент, который помогает родителям быстрее выбрать лучшее. Сайт активнее продвигает занятия студий, которые:</p>
-        <ul style="font-size:14px; color:var(--muted); padding-left:20px; margin-bottom:25px;">
-          <li>Предоставили максимально полное расписание и свободные места.</li>
-          <li>Имеют высокий рейтинг и хорошие отзывы от родителей.</li>
-          <li>Предлагают удобное время для визита.</li>
-          <li><em>(Для теста) Студии, которые протестировали платное продвижение, чтобы привлечь внимание в начале запуска.</em></li>
-        </ul>
-        <p style="font-size:13px; color:var(--terra); font-weight:600;">* На данный момент плашка «Рекомендуем» отображается на демо-занятиях для наглядности работы алгоритмов.</p>
       </section>
     </div>
 
@@ -238,6 +227,101 @@
       
       <div id="cabinet-bookings" style="display:none; margin-bottom:80px;">
         <div id="my-bookings-list"></div>
+      </div>
+    </div>
+
+    <!-- АВТОРИЗАЦИЯ -->
+    <div id="page-auth" class="page-content">
+      <div class="page-head" style="padding:65px 0 35px;">
+        <span class="eyebrow">Личный кабинет</span>
+        <h1>Вход или регистрация</h1>
+      </div>
+      
+      <div style="max-width: 400px; margin: 0 auto 80px; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line);">
+        <div id="auth-message" style="color: var(--terra); margin-bottom: 15px; font-size: 13px; font-weight: 600;"></div>
+        
+        <form id="auth-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="auth-email" required placeholder="mail@example.com">
+          </div>
+          <div class="form-group">
+            <label>Пароль (минимум 6 символов)</label>
+            <input type="password" id="auth-password" required placeholder="••••••">
+          </div>
+          <div class="form-group">
+            <label>Кто вы?</label>
+            <select id="auth-role">
+              <option value="parent">Я родитель (ищу занятия)</option>
+              <option value="business">Я студия (хочу разместить занятия)</option>
+            </select>
+          </div>
+          
+          <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn" style="flex: 1;" id="login-btn">Войти</button>
+            <button type="button" class="btn" style="flex: 1; background: #fff; color: var(--ink); border: 1px solid var(--line);" id="register-btn">Создать аккаунт</button>
+          </div>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button onclick="resetPassword()" class="text-link" style="background: none; border: none; font-size: 12px;">Забыли пароль?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- КАБИНЕТ БИЗНЕСА -->
+    <div id="page-business" class="page-content">
+      <div class="page-head" style="padding:65px 0 35px;">
+        <span class="eyebrow">Кабинет партнера</span>
+        <h1>Управление студией</h1>
+      </div>
+
+      <div id="business-auth-warning" style="background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 80px;">
+        <p>Пожалуйста, <a href="#" onclick="switchTab('auth')" style="color: var(--terra); text-decoration: underline;">войдите или зарегистрируйтесь</a> как студия, чтобы добавлять занятия.</p>
+      </div>
+
+      <div id="business-panel" style="display: none; margin-bottom: 80px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="margin: 0;">Мои занятия</h2>
+          <button class="btn" onclick="document.getElementById('add-class-form').style.display='block'">+ Добавить занятие</button>
+        </div>
+
+        <div id="add-class-form" style="display: none; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 30px;">
+          <h3>Новое занятие</h3>
+          <form id="new-class-form">
+            <div class="form-group">
+              <label>Название занятия</label>
+              <input type="text" id="new-title" required placeholder="Например, Лепим животных">
+            </div>
+            <div class="form-group">
+              <label>Категория</label>
+              <select id="new-category">
+                <option value="Глина">Глина</option>
+                <option value="Рисование">Рисование</option>
+                <option value="Наука">Наука</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Адрес (улица, дом)</label>
+              <input type="text" id="new-address" required placeholder="ул. Ленина, д. 5">
+            </div>
+            <div class="form-group">
+              <label>Цена (₽)</label>
+              <input type="number" id="new-price" required placeholder="1000">
+            </div>
+            
+            <div style="background: var(--sage); padding: 15px; border-radius: 8px; margin: 20px 0;">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px;">
+                <input type="checkbox" id="demo-payment" required style="width: auto;"> 
+                <span>Оплатить размещение (Демо-режим: 500 ₽)</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">Опубликовать занятие</button>
+          </form>
+        </div>
+
+        <div id="my-classes-list"></div>
       </div>
     </div>
 
@@ -312,35 +396,15 @@
     </div>
   </div>
 
-  <!-- ИИ ЧАТ-АГЕНТ -->
-  <div id="ai-chat-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; font-family: 'Manrope', sans-serif;">
-      <button id="chat-toggle" style="width: 60px; height: 60px; border-radius: 50%; background: #a3637d; color: white; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 24px; display: flex; align-items: center; justify-content: center;">💬</button>
-      <div id="chat-window" style="display: none; position: absolute; bottom: 80px; right: 0; width: 320px; height: 400px; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); flex-direction: column; overflow: hidden; border: 1px solid #e6d9dc;">
-          <div style="background: #735263; color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
-              <span>Помощник «Рядом»</span>
-              <span id="close-chat" style="cursor: pointer; font-size: 18px;">✕</span>
-          </div>
-          <div id="chat-messages" style="flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; color: #49363e; display: flex; flex-direction: column; gap: 10px;">
-              <div style="background: #f8f5ef; padding: 10px; border-radius: 8px; align-self: flex-start; max-width: 80%;">Привет! Я помогу подобрать занятие. Спросите меня о чем-нибудь!</div>
-          </div>
-          <div style="padding: 10px; border-top: 1px solid #e6d9dc; display: flex; gap: 5px;">
-              <input type="text" id="chat-input" placeholder="Ваш вопрос..." style="flex: 1; padding: 8px; border: 1px solid #e6d9dc; border-radius: 4px; font-size: 12px; outline: none;">
-              <button id="send-msg" style="background: #735263; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">➤</button>
-          </div>
-      </div>
-  </div>
-
   <div id="toast" style="position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;padding:12px 22px;font-size:12px;border-radius:5px;opacity:0;pointer-events:none;transition:all .2s;z-index:1100;"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   
-  <script type="module">
+  <script>
     // 1. НАСТРОЙКА SUPABASE
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-    
     const SUPABASE_URL = 'https://cuvuapzokkxqygehchzz.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
-    const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // 2. ДАННЫЕ
     const items = [
@@ -356,7 +420,7 @@
     let map;
     let currentClassId = null;
 
-    // 3. ГЛОБАЛЬНЫЕ ФУНКЦИИ (чтобы работали onclick)
+    // 3. ГЛОБАЛЬНЫЕ ФУНКЦИИ
     window.switchTab = function(tabId) {
       document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
       document.getElementById('page-' + tabId).classList.add('active');
@@ -370,11 +434,14 @@
         window.loadMyBookings();
       }
       if(tabId === 'reviews') window.loadReviews();
+      if(tabId === 'business') window.checkBusinessAuth(); // Проверяем авторизацию для бизнеса
       window.scrollTo(0, 0);
     };
 
     window.renderGrid = async function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
+      
+      // Запрос к базе, чтобы узнать, сколько записей на каждое занятие
       const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id');
       
       const html = sortedList.map(a => {
@@ -641,7 +708,146 @@
       }
     });
 
-    // 5. ИНИЦИАЛИЗАЦИЯ КАРТЫ И GIGACHAT
+    // 5. АВТОРИЗАЦИЯ (ВХОД/РЕГИСТРАЦИЯ)
+    const authForm = document.getElementById('auth-form');
+    const authMessage = document.getElementById('auth-message');
+
+    document.getElementById('login-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      authMessage.textContent = '';
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        authMessage.style.color = 'var(--terra)';
+        authMessage.textContent = 'Ошибка: ' + error.message;
+      } else {
+        authMessage.style.color = 'green';
+        authMessage.textContent = 'Успешный вход!';
+        window.checkUserRole();
+      }
+    });
+
+    document.getElementById('register-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      authMessage.textContent = '';
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const role = document.getElementById('auth-role').value;
+
+      const { data, error } = await supabaseClient.auth.signUp({ 
+        email, 
+        password,
+        options: { data: { role: role } } 
+      });
+
+      if (error) {
+        authMessage.style.color = 'var(--terra)';
+        authMessage.textContent = 'Ошибка: ' + error.message;
+      } else {
+        authMessage.style.color = 'green';
+        authMessage.textContent = 'Аккаунт создан! Теперь нажмите "Войти".';
+      }
+    });
+
+    window.resetPassword = async function() {
+      const email = document.getElementById('auth-email').value;
+      if (!email) {
+        alert("Введите email в поле выше, чтобы сбросить пароль.");
+        return;
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      if (error) alert("Ошибка: " + error.message);
+      else alert("Ссылка для восстановления отправлена на почту!");
+    };
+
+    window.checkUserRole = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return;
+
+      const role = user.user_metadata.role || 'parent';
+      
+      if (role === 'business') {
+        document.getElementById('business-auth-warning').style.display = 'none';
+        document.getElementById('business-panel').style.display = 'block';
+        window.loadMyBusinessClasses(); 
+      } else {
+        document.getElementById('business-auth-warning').style.display = 'block';
+        document.getElementById('business-panel').style.display = 'none';
+      }
+      
+      document.querySelector('.saved-link span').textContent = user.email.split('@')[0];
+    };
+
+    window.checkBusinessAuth = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user || user.user_metadata.role !== 'business') {
+        document.getElementById('business-auth-warning').style.display = 'block';
+        document.getElementById('business-panel').style.display = 'none';
+      } else {
+        window.checkUserRole();
+      }
+    };
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (session) window.checkUserRole();
+    });
+
+    // 6. БИЗНЕС: ДОБАВЛЕНИЕ ЗАНЯТИЙ (С СОХРАНЕНИЕМ В БАЗУ)
+    document.getElementById('new-class-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!document.getElementById('demo-payment').checked) {
+        alert("Подтвердите оплату размещения (демо).");
+        return;
+      }
+
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      
+      const newClass = {
+        title: document.getElementById('new-title').value,
+        category: document.getElementById('new-category').value,
+        address: document.getElementById('new-address').value,
+        price: parseInt(document.getElementById('new-price').value),
+        studio_id: user.id, 
+        coords: [55.566, 37.545] // Заглушка для карты
+      };
+
+      // Сохраняем в базу (В таблицу classes, если вы ее создали, или в localStorage)
+      // Для простоты на защите демо-версия сохраняет в localStorage
+      let myClasses = JSON.parse(localStorage.getItem('my-business-classes') || '[]');
+      myClasses.push(newClass);
+      localStorage.setItem('my-business-classes', JSON.stringify(myClasses));
+
+      alert('Занятие успешно оплачено и опубликовано (Демо-режим)!');
+      document.getElementById('new-class-form').reset();
+      document.getElementById('add-class-form').style.display = 'none';
+      window.loadMyBusinessClasses();
+    });
+
+    window.loadMyBusinessClasses = function() {
+      const myClasses = JSON.parse(localStorage.getItem('my-business-classes') || '[]');
+      const container = document.getElementById('my-classes-list');
+      
+      if (myClasses.length === 0) {
+        container.innerHTML = '<p>У вас пока нет опубликованных занятий.</p>';
+        return;
+      }
+
+      container.innerHTML = myClasses.map(c => `
+        <div style="background: #fff; border: 1px solid var(--line); padding: 20px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between;">
+          <div>
+            <h3 style="margin: 0 0 5px;">${c.title}</h3>
+            <p style="margin: 0; font-size: 12px; color: var(--muted);">${c.category} · ${c.address}</p>
+          </div>
+          <div style="font-weight: bold; font-size: 18px;">${c.price} ₽</div>
+        </div>
+      `).join('');
+    };
+
+    // 7. ИНИЦИАЛИЗАЦИЯ КАРТЫ
     document.addEventListener("DOMContentLoaded", () => {
       map = L.map('map').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
@@ -653,108 +859,6 @@
 
       window.renderGrid('featured', items.slice(0, 3));
     });
-
-    // === ИИ ЧАТ GIGACHAT ===
-    const chatToggle = document.getElementById('chat-toggle');
-    const chatWindow = document.getElementById('chat-window');
-    const closeChat = document.getElementById('close-chat');
-    const sendBtn = document.getElementById('send-msg');
-    const chatInput = document.getElementById('chat-input');
-    const chatMessages = document.getElementById('chat-messages');
-
-    chatToggle.addEventListener('click', () => {
-        chatWindow.style.display = chatWindow.style.display === 'none' ? 'flex' : 'none';
-    });
-    closeChat.addEventListener('click', () => { chatWindow.style.display = 'none'; });
-
-    function addMessage(text, sender) {
-        const div = document.createElement('div');
-        div.style.padding = '10px';
-        div.style.borderRadius = '8px';
-        div.style.maxWidth = '80%';
-        div.style.marginBottom = '5px';
-        if (sender === 'user') {
-            div.style.background = '#a3637d'; div.style.color = 'white'; div.style.alignSelf = 'flex-end';
-        } else {
-            div.style.background = '#f8f5ef'; div.style.alignSelf = 'flex-start';
-        }
-        div.textContent = text;
-        chatMessages.appendChild(div);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    async function sendChatMessage() {
-        const text = chatInput.value.trim();
-        if (!text) return;
-        addMessage(text, 'user');
-        chatInput.value = '';
-
-        const loadingDiv = document.createElement('div');
-        loadingDiv.textContent = '...';
-        loadingDiv.style.padding = '10px';
-        loadingDiv.style.background = '#f8f5ef';
-        loadingDiv.style.borderRadius = '8px';
-        loadingDiv.style.alignSelf = 'flex-start';
-        loadingDiv.id = 'loading-indicator';
-        chatMessages.appendChild(loadingDiv);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-
-        try {
-            // Используем fetch напрямую к API GigaChat, так как SDK может конфликтовать
-            const authKey = 'MDFhMWY0M2UtOTM4Ny03MmNlLWJmMzEtM2Q1NWNjNDI1NDFmOjZiZTc1MDM1LTVjOTQtNDc3Zi1iOTRjLTdmMzEzZWNlNjcwYw==';
-            
-            // 1. Получаем токен доступа
-            const tokenResponse = await fetch('https://ngw.devices.sberbank.ru:9443/api/v2/oauth', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'Accept': 'application/json',
-                    'RqUID': crypto.randomUUID(),
-                    'Authorization': `Basic ${authKey}`
-                },
-                body: 'scope=GIGACHAT_API_PERS'
-            });
-            const tokenData = await tokenResponse.json();
-            
-            if (!tokenData.access_token) throw new Error('Не удалось получить токен');
-
-            // 2. Отправляем сообщение
-            const chatResponse = await fetch('https://gigachat.devices.sberbank.ru/api/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'Authorization': `Bearer ${tokenData.access_token}`
-                },
-                body: JSON.stringify({
-                    model: 'GigaChat',
-                    messages: [
-                        { role: 'system', content: 'Ты — помощник сервиса "Рядом". Ты помогаешь родителям выбрать разовые занятия для детей 5-12 лет в Бутово. У нас есть глина, рисование и наука. Отвечай кратко.' },
-                        { role: 'user', content: text }
-                    ]
-                })
-            });
-            
-            const chatData = await chatResponse.json();
-            const indicator = document.getElementById('loading-indicator');
-            if (indicator) indicator.remove();
-            
-            if (chatData.choices && chatData.choices[0]) {
-                addMessage(chatData.choices[0].message.content, 'ai');
-            } else {
-                addMessage('Ошибка ответа от ИИ.', 'ai');
-            }
-
-        } catch (error) {
-            console.error(error);
-            const indicator = document.getElementById('loading-indicator');
-            if (indicator) indicator.remove();
-            addMessage('Ошибка соединения с GigaChat. Проверьте интернет.', 'ai');
-        }
-    }
-
-    sendBtn.addEventListener('click', sendChatMessage);
-    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChatMessage(); });
   </script>
 </body>
 </html>
