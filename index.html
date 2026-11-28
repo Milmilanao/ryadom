@@ -18,7 +18,7 @@
     a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     img{display:block;width:100%;height:100%;object-fit:cover}
     
-    .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
+    .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px; position:relative; z-index:100;}
     .logo{font-weight:800;font-size:35px;letter-spacing:-2px;display:flex;align-items:center;line-height:1;cursor:pointer}
     .logo span{color:#b17a91}.logo img{width:48px;height:48px;border-radius:12px;margin-right:10px}
     .header nav{display:flex;gap:34px;font-size:13px}
@@ -47,11 +47,10 @@
     .photo-stamp{position:absolute;left:-48px;top:30px;background:#eedce4;border-radius:50%;width:135px;height:135px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.5;transform:rotate(-10deg)}
     .photo-stamp em{font-size:16px;letter-spacing:-.6px;color:var(--ink)}
     
-    .intro-line{padding:25px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;gap:20px}
-    
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
     
+    /* Карточки */
     .card-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:30px}
     .card{position:relative;min-width:0;background:#fff;padding:15px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.03); display:flex; flex-direction:column;}
     .card-photo{height:240px;overflow:hidden;position:relative;border-radius:7px;background:#e5ded3;display:block; margin-bottom:15px;}
@@ -65,31 +64,38 @@
     .card-foot{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center; flex-wrap:wrap; gap:10px;}
     .card-foot strong{font-size:16px;}
     
-    #map-container{display:none;padding:40px 0;background:#f8f5ef;margin-top:20px;border-radius:12px}
-    #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; }
-    
-    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px;}
-    .modal{background:#fff;padding:35px;border-radius:12px;max-width:450px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+    /* Модалки и формы */
+    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px; overflow-y:auto;}
+    .modal{background:#fff;padding:35px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2); margin:auto;}
     .modal h2{margin-bottom:15px; font-size:26px;}
-    .modal p{font-size:13px; margin-bottom:25px;}
     .form-group{margin-bottom:15px;}
     .form-group label{display:block; font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:5px; color:var(--muted);}
     .form-group input, .form-group textarea, .form-group select{width:100%; padding:12px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;}
     .modal-actions{display:flex; gap:10px; margin-top:25px;}
     .modal-actions button{flex:1;}
     
+    /* Карта и автарки */
+    #map-container{display:none;padding:40px 0;margin-top:20px;}
+    #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid var(--line);}
+    #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
+    
+    .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+    .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+    .avatar-option:hover { transform: scale(1.1); }
+    .avatar-option.selected { border-color: var(--terra); transform: scale(1.1); }
+
+    /* Вкладки и кабинет */
     .page-content{display:none;animation:fadeIn 0.3s ease}
     .page-content.active{display:block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-
-    .cabinet-tabs{display:flex; gap:20px; border-bottom:1px solid var(--line); margin-bottom:30px;}
-    .cabinet-tab{padding:10px 0; font-size:14px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted);}
+    .cabinet-tabs{display:flex; gap:20px; border-bottom:1px solid var(--line); margin-bottom:30px; overflow-x: auto;}
+    .cabinet-tab{padding:10px 0; font-size:14px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); white-space: nowrap;}
     .cabinet-tab.active{color:var(--terra); border-bottom-color:var(--terra);}
-
+    
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    @media(max-width:950px){.hero{grid-template-columns:1fr}.hero-photo{height:400px}.card-grid{grid-template-columns:1fr}.header nav{display:none}}
+    @media(max-width:950px){.hero{grid-template-columns:1fr}.hero-photo{height:400px}.card-grid{grid-template-columns:1fr}.header nav{display:none}.header{height:auto;padding:15px 5%;flex-wrap:wrap;justify-content:center}.header nav {width:100%; justify-content:center; margin-top:15px; gap:15px;}}
   </style>
 </head>
 <body>
@@ -104,7 +110,6 @@
       <a onclick="switchTab('catalog')" id="nav-catalog">Занятия</a>
       <a onclick="switchTab('reviews')" id="nav-reviews">Отзывы</a>
       <a onclick="switchTab('partners')" id="nav-partners">Для студий</a>
-      <a onclick="switchTab('auth')" id="nav-auth">Войти</a>
     </nav>
     <a class="saved-link" onclick="switchTab('saved')">♡ <span>Мой выбор</span><b id="saved-count">0</b></a>
   </header>
@@ -142,28 +147,6 @@
         </div>
         <div id="map"></div>
       </section>
-
-      <section class="section" style="background:#fff; border-radius:12px; padding:50px; margin-bottom:50px;">
-        <span class="eyebrow">Как записаться</span>
-        <h2>Всего три шага</h2>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:30px;">
-          <article style="border-top:1px solid var(--line);padding-top:25px;">
-            <span style="font-family:Prata,serif;font-size:38px;color:#aa8091;display:block;margin-bottom:28px;">01</span>
-            <h3>Откройте <span onclick="switchTab('catalog')" style="color:var(--terra); text-decoration:underline; cursor:pointer;">каталог</span></h3>
-            <p>Укажите возраст ребёнка, район и бюджет.</p>
-          </article>
-          <article style="border-top:1px solid var(--line);padding-top:25px;">
-            <span style="font-family:Prata,serif;font-size:38px;color:#aa8091;display:block;margin-bottom:28px;">02</span>
-            <h3>Выберите занятие</h3>
-            <p>Посмотрите программу, стоимость и доступное время.</p>
-          </article>
-          <article style="border-top:1px solid var(--line);padding-top:25px;">
-            <span style="font-family:Prata,serif;font-size:38px;color:#aa8091;display:block;margin-bottom:28px;">03</span>
-            <h3>Запишитесь</h3>
-            <p>Оставьте контакты и сохраните место. Запись появится в «Моём выборе».</p>
-          </article>
-        </div>
-      </section>
     </div>
 
     <!-- КАТАЛОГ -->
@@ -190,6 +173,7 @@
         <span class="eyebrow">Для студий и бизнеса</span>
         <h1 style="font-size:40px; position:relative; z-index:1;">Пусть о вашей студии<br>узнают соседи.</h1>
         <p style="max-width:440px; font-size:16px;">Разместите занятия на платформе «Рядом» и получайте клиентов из соседних домов.</p>
+        <a class="btn" style="margin-top:20px; position:relative; z-index:1;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
       </section>
       
       <section style="display:grid; grid-template-columns:1.3fr 1fr; gap:10%; padding:50px 0 85px;">
@@ -198,7 +182,6 @@
           <h2>Почему 20% и оплата за результат?</h2>
           <p style="font-size:15px; margin-bottom:20px;">Мы не берем денег за само размещение каталога. Вы платите комиссию только тогда, когда родитель реально оплачивает и приводит ребенка. Это выгодно вам: вы получаете клиента «под ключ».</p>
           <p style="font-size:15px;">Почему именно 20%? Это сбалансированная ставка. Она покрывает наши затраты на маркетинг, привлечение родителей и поддержку сервиса, но при этом оставляет студиям <strong>80% выручки</strong> с каждого приведенного клиента.</p>
-          <a class="btn" style="margin-top:20px;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
         </div>
         <div style="background:var(--sage); padding:35px; border-radius:7px;">
           <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted);">Комиссия сервиса</span>
@@ -209,7 +192,7 @@
       </section>
     </div>
 
-    <!-- МОЙ ВЫБОР -->
+    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div id="page-saved" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Личный кабинет</span>
@@ -219,6 +202,7 @@
       <div class="cabinet-tabs">
         <div class="cabinet-tab active" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
         <div class="cabinet-tab" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
+        <div class="cabinet-tab" onclick="switchCabinetTab('settings', this)">Настройки профиля</div>
       </div>
 
       <div id="cabinet-favs">
@@ -228,43 +212,21 @@
       <div id="cabinet-bookings" style="display:none; margin-bottom:80px;">
         <div id="my-bookings-list"></div>
       </div>
-    </div>
 
-    <!-- АВТОРИЗАЦИЯ -->
-    <div id="page-auth" class="page-content">
-      <div class="page-head" style="padding:65px 0 35px;">
-        <span class="eyebrow">Личный кабинет</span>
-        <h1>Вход или регистрация</h1>
-      </div>
-      
-      <div style="max-width: 400px; margin: 0 auto 80px; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line);">
-        <div id="auth-message" style="color: var(--terra); margin-bottom: 15px; font-size: 13px; font-weight: 600;"></div>
-        
-        <form id="auth-form">
+      <div id="cabinet-settings" style="display:none; margin-bottom:80px; max-width:500px;">
+        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
+          <h3>Ваш профиль</h3>
           <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="auth-email" required placeholder="mail@example.com">
+            <label>Ваше Имя</label>
+            <input type="text" id="profile-name" placeholder="Ваше имя">
           </div>
           <div class="form-group">
-            <label>Пароль (минимум 6 символов)</label>
-            <input type="password" id="auth-password" required placeholder="••••••">
+            <label>Выберите аватар</label>
+            <div class="avatar-grid" id="avatar-picker">
+              <!-- Аватарки добавятся через JS -->
+            </div>
           </div>
-          <div class="form-group">
-            <label>Кто вы?</label>
-            <select id="auth-role">
-              <option value="parent">Я родитель (ищу занятия)</option>
-              <option value="business">Я студия (хочу разместить занятия)</option>
-            </select>
-          </div>
-          
-          <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button type="submit" class="btn" style="flex: 1;" id="login-btn">Войти</button>
-            <button type="button" class="btn" style="flex: 1; background: #fff; color: var(--ink); border: 1px solid var(--line);" id="register-btn">Создать аккаунт</button>
-          </div>
-        </form>
-
-        <div style="text-align: center; margin-top: 20px;">
-          <button onclick="resetPassword()" class="text-link" style="background: none; border: none; font-size: 12px;">Забыли пароль?</button>
+          <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
         </div>
       </div>
     </div>
@@ -277,7 +239,7 @@
       </div>
 
       <div id="business-auth-warning" style="background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 80px;">
-        <p>Пожалуйста, <a href="#" onclick="switchTab('auth')" style="color: var(--terra); text-decoration: underline;">войдите или зарегистрируйтесь</a> как студия, чтобы добавлять занятия.</p>
+        <p>Пожалуйста, <a href="#" onclick="openAuthModal()" style="color: var(--terra); text-decoration: underline;">войдите или зарегистрируйтесь</a> как студия, чтобы добавлять занятия.</p>
       </div>
 
       <div id="business-panel" style="display: none; margin-bottom: 80px;">
@@ -290,7 +252,7 @@
           <h3>Новое занятие</h3>
           <form id="new-class-form">
             <div class="form-group">
-              <label>Название занятия</label>
+              <label>Название</label>
               <input type="text" id="new-title" required placeholder="Например, Лепим животных">
             </div>
             <div class="form-group">
@@ -302,18 +264,26 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Адрес (улица, дом)</label>
-              <input type="text" id="new-address" required placeholder="ул. Ленина, д. 5">
+              <label>Ссылка на фото (URL)</label>
+              <input type="url" id="new-image" placeholder="https://... (оставьте пустым для стандартной)">
             </div>
             <div class="form-group">
               <label>Цена (₽)</label>
-              <input type="number" id="new-price" required placeholder="1000">
+              <input type="number" id="new-price" required placeholder="1000" oninput="calcCommission()">
+            </div>
+            <div id="commission-info" style="background: var(--bg); padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 15px; display: none;">
+              Студия получит: <b id="studio-earn">0</b> ₽ | Комиссия сервиса (20%): <b id="service-fee">0</b> ₽
+            </div>
+            <div class="form-group">
+              <label>Выберите точку на карте</label>
+              <div id="business-map-picker"></div>
+              <p style="font-size:11px; color:var(--muted); margin-top:5px;">Кликните по карте, чтобы выбрать адрес студии</p>
             </div>
             
             <div style="background: var(--sage); padding: 15px; border-radius: 8px; margin: 20px 0;">
-              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px;">
-                <input type="checkbox" id="demo-payment" required style="width: auto;"> 
-                <span>Оплатить размещение (Демо-режим: 500 ₽)</span>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                <input type="checkbox" id="buy-promo" style="width: auto;"> 
+                <span>Купить рекламное продвижение «Рекомендуем» (+500 ₽)</span>
               </label>
             </div>
 
@@ -342,8 +312,7 @@
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
-      <p id="modal-class-title" style="color:var(--terra); font-weight:600; font-size:15px;">Название занятия</p>
-      
+      <p id="modal-class-title" style="color:var(--terra); font-weight:600; font-size:15px;">Название</p>
       <form id="booking-form">
         <div class="form-group">
           <label>Имя ребёнка</label>
@@ -351,18 +320,52 @@
         </div>
         <div class="form-group">
           <label>Возраст ребёнка</label>
-          <input type="number" id="child-age" required min="3" max="16" placeholder="Например, 7">
+          <input type="number" id="child-age" required min="3" max="16" placeholder="7">
         </div>
         <div class="form-group">
           <label>Телефон родителя</label>
           <input type="tel" id="parent-phone" required placeholder="+7 (999) 000-00-00">
         </div>
-        
         <div class="modal-actions">
-          <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal()">Отмена</button>
+          <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('booking-modal')">Отмена</button>
           <button type="submit" class="btn" id="submit-btn">Записаться</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+      <h2>Вход или регистрация</h2>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">Чтобы записаться на занятие, войдите или создайте аккаунт.</p>
+      <div id="auth-message" style="color: var(--terra); margin-bottom: 15px; font-size: 13px; font-weight: 600;"></div>
+      
+      <form id="auth-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="auth-email" required placeholder="mail@example.com">
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" id="auth-password" required placeholder="••••••">
+        </div>
+        <div class="form-group">
+          <label>Кто вы?</label>
+          <select id="auth-role">
+            <option value="parent">Я родитель</option>
+            <option value="business">Я студия</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('auth-modal')">Отмена</button>
+          <button type="button" class="btn" id="login-btn">Войти</button>
+          <button type="button" class="btn" style="background: var(--sage); color: var(--ink);" id="register-btn">Регистрация</button>
+        </div>
+      </form>
+      <div style="text-align: center; margin-top: 15px;">
+        <button onclick="resetPassword()" class="text-link" style="background: none; border: none; font-size: 12px;">Забыли пароль?</button>
+      </div>
     </div>
   </div>
 
@@ -370,8 +373,7 @@
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
-      <p id="review-class-title" style="color:var(--terra); font-weight:600; font-size:15px;">Название занятия</p>
-      
+      <p id="review-class-title" style="color:var(--terra); font-weight:600; font-size:15px;"></p>
       <form id="review-form">
         <div class="form-group">
           <label>Оценка (1-5)</label>
@@ -387,9 +389,8 @@
           <label>Ваш отзыв</label>
           <textarea id="review-text" required rows="4" placeholder="Поделитесь впечатлениями..."></textarea>
         </div>
-        
         <div class="modal-actions">
-          <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="document.getElementById('review-modal').style.display='none'">Отмена</button>
+          <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('review-modal')">Отмена</button>
           <button type="submit" class="btn" id="submit-review-btn">Отправить</button>
         </div>
       </form>
@@ -406,25 +407,22 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 2. ДАННЫЕ
-    const items = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=600&q=80', min:6, max:12, price:1200, minutes:60, area:'Северное Бутово', studio:'Детский клуб «Болтуша»', address: 'Феодосийская ул., 7к6', coords: [55.566, 37.545], promo: true, max_seats: 5},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=600&q=80', min:5, max:9, price:800, minutes:60, area:'Южное Бутово', studio:'Детский клуб «Эники-Беники»', address: 'ул. Адмирала Лазарева, 63, к. 2', coords: [55.542, 37.530], promo: false, max_seats: 8},
-      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', min:7, max:12, price:950, minutes:75, area:'Южное Бутово', studio:'Детский центр «Азбука цвета»', address: 'ул. Изюмская, 39 к2', coords: [55.538, 37.545], promo: true, max_seats: 10},
-      {id:'sculpture', title:'Лепим зверей из глины', category:'Глина', image:'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=600&q=80', min:5, max:8, price:700, minutes:45, area:'Южное Бутово', studio:'Детский центр «УмНяша»', address: 'ул. Южнобутовская, 117', coords: [55.535, 37.535], promo: false, max_seats: 6},
-      {id:'art', title:'Рисуем свою картину', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', min:8, max:12, price:1100, minutes:90, area:'Южное Бутово', studio:'Детский центр «Чудо-Чадо»', address: 'Скобелевская ул., 21', coords: [55.540, 37.550], promo: false, max_seats: 4},
-      {id:'research', title:'Маленькие исследователи', category:'Наука', image:'https://images.unsplash.com/photo-1564069114553-7215e1ff1890?auto=format&fit=crop&w=600&q=80', min:6, max:10, price:850, minutes:60, area:'Северное Бутово', studio:'Детский клуб «Болтуша»', address: 'Феодосийская ул., 7к6', coords: [55.566, 37.545], promo: false, max_seats: 8}
+    // 2. ДАННЫЕ ПО УМОЛЧАНИЮ
+    const defaultItems = [
+      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=600&q=80', price:1200, coords: [55.566, 37.545], promo: true},
+      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=600&q=80', price:800, coords: [55.542, 37.530], promo: false},
+      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', price:950, coords: [55.538, 37.545], promo: true}
     ];
 
+    let items = [...defaultItems];
     let favorites = JSON.parse(localStorage.getItem('ryadom-favorites') || '[]');
-    let map;
     let currentClassId = null;
+    let map, businessMap, businessMarker;
 
-    // 3. ГЛОБАЛЬНЫЕ ФУНКЦИИ
+    // 3. НАВИГАЦИЯ
     window.switchTab = function(tabId) {
       document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
       document.getElementById('page-' + tabId).classList.add('active');
-      
       document.querySelectorAll('.header nav a').forEach(el => el.classList.remove('active'));
       if(document.getElementById('nav-' + tabId)) document.getElementById('nav-' + tabId).classList.add('active');
 
@@ -432,23 +430,17 @@
       if(tabId === 'saved') {
         window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
         window.loadMyBookings();
+        window.loadProfileSettings();
       }
       if(tabId === 'reviews') window.loadReviews();
-      if(tabId === 'business') window.checkBusinessAuth(); // Проверяем авторизацию для бизнеса
+      if(tabId === 'business') window.checkBusinessAuth();
       window.scrollTo(0, 0);
     };
 
-    window.renderGrid = async function(containerId, list) {
+    // 4. РЕНДЕР КАРТОЧЕК
+    window.renderGrid = function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
-      
-      // Запрос к базе, чтобы узнать, сколько записей на каждое занятие
-      const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id');
-      
       const html = sortedList.map(a => {
-        const bookedCount = (allBookings && !error) ? allBookings.filter(b => b.class_id === a.id).length : 0;
-        const seatsLeft = a.max_seats - bookedCount;
-        const isFull = seatsLeft <= 0;
-
         return `
         <article class="card">
           ${a.promo ? '<div class="promo-badge">★ Рекомендуем</div>' : ''}
@@ -458,20 +450,16 @@
           </div>
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
-          <p>${a.min}–${a.max} лет · ${a.minutes} мин · ${a.area}</p>
-          
-          <span class="seats-info">${isFull ? 'Мест нет' : 'Свободно мест: ' + seatsLeft}</span>
-          
+          <p>${a.category} · Разовое посещение</p>
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
             <div style="display:flex; gap:10px;">
-              <a href="#" onclick="buildRouteToStudio(${a.coords[0]}, ${a.coords[1]}, '${a.studio}'); return false;" style="color:var(--muted); font-size:11px;">Маршрут</a>
-              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="openBookingModal('${a.id}', '${a.title}')" ${isFull ? 'disabled' : ''}>Записаться</button>
+              <a href="#" onclick="buildRouteToStudio(${a.coords[0]}, ${a.coords[1]}, '${a.title}'); return false;" style="color:var(--muted); font-size:11px;">Маршрут</a>
+              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="tryBook('${a.id}', '${a.title}')">Записаться</button>
             </div>
           </div>
         </article>
       `}).join('');
-      
       document.getElementById(containerId).innerHTML = html;
       window.updateCount();
     };
@@ -481,100 +469,217 @@
       document.getElementById('tab-favs-count').textContent = favorites.length;
     };
 
+    // 5. АВТОРИЗАЦИЯ И ЗАПИСЬ
+    window.tryBook = async function(id, title) {
+      // Проверяем, вошел ли пользователь
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        // Если не вошел - показываем окно авторизации
+        window.openAuthModal();
+        // Сохраняем ID занятия, чтобы после входа сразу открыть форму
+        localStorage.setItem('pending_booking_id', id);
+        localStorage.setItem('pending_booking_title', title);
+        return;
+      }
+      // Если вошел - открываем форму записи
+      window.openBookingModal(id, title);
+    };
+
+    window.openAuthModal = function() {
+      document.getElementById('auth-modal').style.display = 'flex';
+    };
+
+    window.closeModal = function(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    };
+
+    document.getElementById('login-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) alert("Ошибка входа: " + error.message);
+      else {
+        window.closeModal('auth-modal');
+        window.showToast('Вы вошли!');
+        window.checkAuthStatus();
+        // Проверяем, не хотели ли мы записаться перед входом
+        const pendingId = localStorage.getItem('pending_booking_id');
+        if (pendingId) {
+          window.openBookingModal(pendingId, localStorage.getItem('pending_booking_title'));
+          localStorage.removeItem('pending_booking_id');
+        }
+      }
+    });
+
+    document.getElementById('register-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const role = document.getElementById('auth-role').value;
+      const { error } = await supabaseClient.auth.signUp({ email, password, options: { data: { role: role } } });
+      if (error) alert("Ошибка: " + error.message);
+      else alert('Аккаунт создан! Теперь нажмите "Войти".');
+    });
+
+    window.resetPassword = async function() {
+      const email = document.getElementById('auth-email').value;
+      if (!email) return alert("Введите email!");
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      if (error) alert("Ошибка: " + error.message);
+      else alert("Ссылка для восстановления отправлена на почту!");
+    };
+
+    window.checkAuthStatus = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (user) {
+        document.querySelector('.saved-link span').textContent = user.email.split('@')[0];
+        if (user.user_metadata.role === 'business') {
+          document.getElementById('business-auth-warning').style.display = 'none';
+          document.getElementById('business-panel').style.display = 'block';
+          window.loadMyBusinessClasses();
+        }
+      }
+    };
+
+    // 6. ПРОФИЛЬ (АВАТАРКИ)
+    const avatars = [
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Felix',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Aneka',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Max',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Luna',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Bear'
+    ];
+
+    window.loadProfileSettings = function() {
+      const picker = document.getElementById('avatar-picker');
+      const savedAvatar = localStorage.getItem('ryadom-avatar') || avatars[0];
+      const savedName = localStorage.getItem('ryadom-name') || '';
+      
+      document.getElementById('profile-name').value = savedName;
+      
+      picker.innerHTML = avatars.map(url => `
+        <img src="${url}" class="avatar-option ${url === savedAvatar ? 'selected' : ''}" onclick="selectAvatar(this, '${url}')" alt="Аватар">
+      `).join('');
+    };
+
+    window.selectAvatar = function(el, url) {
+      document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
+      el.classList.add('selected');
+      localStorage.setItem('ryadom-avatar', url);
+    };
+
+    window.saveProfileSettings = function() {
+      localStorage.setItem('ryadom-name', document.getElementById('profile-name').value);
+      window.showToast('Настройки сохранены!');
+    };
+
+    // 7. БИЗНЕС И КАЛЬКУЛЯТОР
+    window.calcCommission = function() {
+      const price = parseInt(document.getElementById('new-price').value) || 0;
+      const info = document.getElementById('commission-info');
+      if (price > 0) {
+        info.style.display = 'block';
+        const fee = Math.round(price * 0.2);
+        document.getElementById('studio-earn').textContent = price - fee;
+        document.getElementById('service-fee').textContent = fee;
+      } else {
+        info.style.display = 'none';
+      }
+    };
+
     window.openBookingModal = function(id, title) {
       currentClassId = id;
       document.getElementById('modal-class-title').textContent = title;
-      
-      const profile = JSON.parse(localStorage.getItem('ryadom-profile') || '{}');
-      if(profile.name) document.getElementById('child-name').value = profile.name;
-      if(profile.age) document.getElementById('child-age').value = profile.age;
-      if(profile.phone) document.getElementById('parent-phone').value = profile.phone;
-
       document.getElementById('booking-modal').style.display = 'flex';
     };
 
-    window.closeModal = function() {
-      document.getElementById('booking-modal').style.display = 'none';
-      document.getElementById('booking-form').reset();
-    };
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('child-name').value;
+      const age = parseInt(document.getElementById('child-age').value);
+      const phone = document.getElementById('parent-phone').value;
 
-    window.openReviewModal = function(id, title) {
-      document.getElementById('review-class-title').textContent = title;
-      document.getElementById('review-modal').dataset.classId = id;
-      document.getElementById('review-modal').dataset.classTitle = title;
-      document.getElementById('review-modal').style.display = 'flex';
-    };
+      const { error } = await supabaseClient.from('ryadom').insert([{ 
+        class_id: currentClassId, 
+        class_title: document.getElementById('modal-class-title').textContent,
+        child_name: name, child_age: age, parent_phone: phone 
+      }]);
 
-    window.switchCabinetTab = function(tab, el) {
-      document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
+      if (error) alert("Ошибка: " + error.message);
+      else {
+        window.closeModal('booking-modal');
+        window.showToast('Вы успешно записались!');
+      }
+    });
+
+    // 8. БИЗНЕС: КАРТА И ДОБАВЛЕНИЕ
+    document.getElementById('new-class-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return alert('Войдите как студия!');
       
-      if(tab === 'favs') {
-        document.getElementById('cabinet-favs').style.display = 'block';
-        document.getElementById('cabinet-bookings').style.display = 'none';
+      const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
+      const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
+      const isPromo = document.getElementById('buy-promo').checked;
+      const imageUrl = document.getElementById('new-image').value || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+
+      // Сохраняем в БД
+      const { error } = await supabaseClient.from('classes').insert([{
+        title: document.getElementById('new-title').value,
+        category: document.getElementById('new-category').value,
+        image_url: imageUrl,
+        price: parseInt(document.getElementById('new-price').value),
+        studio_id: user.id,
+        lat: lat,
+        lng: lng,
+        is_promo: isPromo
+      }]);
+
+      if (error) {
+        alert("Ошибка БД: " + error.message + "\nВозможно, вы не создали таблицу 'classes'.");
       } else {
-        document.getElementById('cabinet-favs').style.display = 'none';
-        document.getElementById('cabinet-bookings').style.display = 'block';
-        window.loadMyBookings();
+        window.showToast('Занятие опубликовано!');
+        document.getElementById('new-class-form').reset();
+        document.getElementById('add-class-form').style.display = 'none';
+        window.loadClassesFromDB(); // Обновляем каталог
+      }
+    });
+
+    window.loadClassesFromDB = async function() {
+      const { data, error } = await supabaseClient.from('classes').select('*');
+      if (!error && data) {
+        // Добавляем загруженные занятия к дефолтным (или заменяем)
+        const dbItems = data.map(c => ({
+          id: c.id, title: c.title, category: c.category, image: c.image_url, 
+          price: c.price, coords: [c.lat, c.lng], promo: c.is_promo
+        }));
+        items = [...defaultItems, ...dbItems]; // Объединяем
+        window.renderGrid('featured', items.slice(0, 3));
+        if(document.getElementById('page-catalog').classList.contains('active')) {
+          window.renderGrid('catalog-grid', items);
+        }
       }
     };
 
-    window.loadReviews = async function() {
-      const { data, error } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
+    // 9. КАРТЫ
+    document.addEventListener("DOMContentLoaded", () => {
+      // Карта на главной
+      map = L.map('map').setView([55.550, 37.535], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
       
-      const container = document.getElementById('reviews-list');
-      if (error || !data) {
-        container.innerHTML = '<p>Пока нет отзывов.</p>';
-        return;
-      }
+      // Карта в кабинете бизнеса
+      businessMap = L.map('business-map-picker').setView([55.550, 37.535], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
       
-      container.innerHTML = data.map(r => `
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
-          <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-          <p style="font-style:italic; font-size:14px;">«${r.review_text}»</p>
-          <div style="display:flex; align-items:center; gap:15px; margin-top:20px;">
-            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" style="width:50px;height:50px;border-radius:50%;object-fit:cover;" alt="Фото">
-            <div><p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name}</p><p style="font-size:11px; color:var(--muted); margin:0;">${r.class_title}</p></div>
-          </div>
-        </div>
-      `).join('');
-    };
+      businessMap.on('click', function(e) {
+        if (businessMarker) businessMap.removeLayer(businessMarker);
+        businessMarker = L.marker(e.latlng).addTo(businessMap);
+      });
 
-    window.loadMyBookings = async function() {
-      const profile = JSON.parse(localStorage.getItem('ryadom-profile') || '{}');
-      const listContainer = document.getElementById('my-bookings-list');
-      
-      if (!profile.phone) {
-        listContainer.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
-        document.getElementById('tab-bookings-count').textContent = 0;
-        return;
-      }
-
-      const { data, error } = await supabaseClient
-        .from('ryadom')
-        .select('*')
-        .eq('parent_phone', profile.phone);
-
-      if (error || !data || data.length === 0) {
-        listContainer.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
-        document.getElementById('tab-bookings-count').textContent = 0;
-        return;
-      }
-
-      document.getElementById('tab-bookings-count').textContent = data.length;
-      listContainer.innerHTML = data.map(b => `
-        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <h3 style="margin:0 0 5px;">${b.class_title}</h3>
-            <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
-          </div>
-          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-            <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
-            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
-          </div>
-        </div>
-      `).join('');
-    };
+      // Загружаем занятия из БД при старте
+      window.loadClassesFromDB();
+    });
 
     window.buildRouteToStudio = function(lat, lng, name) {
       window.switchTab('home');
@@ -582,7 +687,8 @@
       setTimeout(() => { map.invalidateSize(); }, 150);
 
       const target = [lat, lng];
-      
+      map.flyTo(target, 15);
+
       if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
       
       navigator.geolocation.getCurrentPosition(pos => {
@@ -590,11 +696,6 @@
         const url = `https://router.project-osrm.org/route/v1/foot/${user[1]},${user[0]};${target[1]},${target[0]}?overview=full&geometries=geojson`;
         
         fetch(url).then(r => r.json()).then(data => {
-          if (data.code !== 'Ok') {
-             alert('Не удалось построить пешеходный маршрут. Попробуйте еще раз.');
-             return;
-          }
-          
           if (window.routeLayer) map.removeLayer(window.routeLayer);
           if (window.userMarker) map.removeLayer(window.userMarker);
           
@@ -603,16 +704,25 @@
           map.fitBounds(window.routeLayer.getBounds(), {padding: [20, 20]});
           
           window.userMarker = L.circleMarker(user, {color: '#735263', fillColor: '#735263', fillOpacity: 1, radius: 8}).addTo(map).bindPopup('Вы здесь').openPopup();
-          
-          const distance = (data.routes[0].distance / 1000).toFixed(1);
-          const time = Math.ceil(data.routes[0].duration / 60);
-          
-          alert(`Пешеходный маршрут до "${name}" построен!\nРасстояние: ${distance} км\nВремя в пути: ~${time} мин.`);
-        }).catch(err => alert('Ошибка при построении маршрута: ' + err.message));
-      }, () => {
-        alert("Разрешите доступ к геолокации в браузере, чтобы построить маршрут.");
+          alert(`Маршрут до "${name}" построен! Время в пути: ~${Math.ceil(data.routes[0].duration/60)} мин.`);
+        });
       });
     };
+
+    // 10. ВСПОМОГАТЕЛЬНЫЕ
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-save]');
+      if (!btn) return;
+      const id = btn.dataset.save;
+      const active = favorites.includes(id);
+      favorites = active ? favorites.filter(x => x !== id) : [...favorites, id];
+      localStorage.setItem('ryadom-favorites', JSON.stringify(favorites));
+      document.querySelectorAll(`[data-save="${id}"]`).forEach(b => {
+        b.setAttribute('aria-pressed', String(!active));
+        b.textContent = active ? '♡' : '♥';
+      });
+      window.updateCount();
+    });
 
     window.showToast = function(msg) {
       const el = document.getElementById('toast');
@@ -622,163 +732,28 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 15px)'; }, 3000);
     };
 
-    // 4. ОБРАБОТЧИКИ СОБЫТИЙ
-    document.addEventListener('click', e => {
-      const btn = e.target.closest('[data-save]');
-      if (!btn) return;
-      const id = btn.dataset.save;
-      const active = favorites.includes(id);
-      favorites = active ? favorites.filter(x => x !== id) : [...favorites, id];
-      localStorage.setItem('ryadom-favorites', JSON.stringify(favorites));
-      
-      document.querySelectorAll(`[data-save="${id}"]`).forEach(b => {
-        b.setAttribute('aria-pressed', String(!active));
-        b.textContent = active ? '♡' : '♥';
-      });
-      window.updateCount();
-    });
-
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Сохранение...';
-
-      const name = document.getElementById('child-name').value;
-      const age = parseInt(document.getElementById('child-age').value);
-      const phone = document.getElementById('parent-phone').value;
-
-      localStorage.setItem('ryadom-profile', JSON.stringify({ name, age, phone }));
-
-      const { error } = await supabaseClient
-        .from('ryadom')
-        .insert([{ 
-          class_id: currentClassId, 
-          class_title: document.getElementById('modal-class-title').textContent,
-          child_name: name, 
-          child_age: age, 
-          parent_phone: phone 
-        }]);
-
-      btn.disabled = false;
-      btn.textContent = 'Записаться';
-
-      if (error) {
-        alert("Ошибка записи: " + error.message);
-      } else {
-        window.closeModal();
-        window.showToast('Вы успешно записались!');
-        if(document.getElementById('page-catalog').classList.contains('active')) window.renderGrid('catalog-grid', items);
-        if(document.getElementById('page-home').classList.contains('active')) window.renderGrid('featured', items.slice(0, 3));
-      }
-    });
-
-    document.getElementById('review-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submit-review-btn');
-      btn.disabled = true;
-      btn.textContent = 'Отправка...';
-
-      const rating = parseInt(document.getElementById('review-rating').value);
-      const text = document.getElementById('review-text').value;
-      const classId = document.getElementById('review-modal').dataset.classId;
-      const classTitle = document.getElementById('review-modal').dataset.classTitle;
-      const profile = JSON.parse(localStorage.getItem('ryadom-profile') || '{}');
-
-      const { error } = await supabaseClient
-        .from('reviews')
-        .insert([{ 
-          class_id: classId, 
-          class_title: classTitle,
-          parent_name: profile.name || 'Аноним',
-          rating: rating,
-          review_text: text
-        }]);
-
-      btn.disabled = false;
-      btn.textContent = 'Отправить';
-
-      if (error) {
-        alert("Ошибка при отправке отзыва: " + error.message);
-      } else {
-        document.getElementById('review-modal').style.display = 'none';
-        document.getElementById('review-form').reset();
-        window.showToast('Спасибо за ваш отзыв!');
-        window.loadReviews();
-      }
-    });
-
-    // 5. АВТОРИЗАЦИЯ (ВХОД/РЕГИСТРАЦИЯ)
-    const authForm = document.getElementById('auth-form');
-    const authMessage = document.getElementById('auth-message');
-
-    document.getElementById('login-btn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      authMessage.textContent = '';
-      const email = document.getElementById('auth-email').value;
-      const password = document.getElementById('auth-password').value;
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-      if (error) {
-        authMessage.style.color = 'var(--terra)';
-        authMessage.textContent = 'Ошибка: ' + error.message;
-      } else {
-        authMessage.style.color = 'green';
-        authMessage.textContent = 'Успешный вход!';
-        window.checkUserRole();
-      }
-    });
-
-    document.getElementById('register-btn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      authMessage.textContent = '';
-      const email = document.getElementById('auth-email').value;
-      const password = document.getElementById('auth-password').value;
-      const role = document.getElementById('auth-role').value;
-
-      const { data, error } = await supabaseClient.auth.signUp({ 
-        email, 
-        password,
-        options: { data: { role: role } } 
-      });
-
-      if (error) {
-        authMessage.style.color = 'var(--terra)';
-        authMessage.textContent = 'Ошибка: ' + error.message;
-      } else {
-        authMessage.style.color = 'green';
-        authMessage.textContent = 'Аккаунт создан! Теперь нажмите "Войти".';
-      }
-    });
-
-    window.resetPassword = async function() {
-      const email = document.getElementById('auth-email').value;
-      if (!email) {
-        alert("Введите email в поле выше, чтобы сбросить пароль.");
-        return;
-      }
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
-      if (error) alert("Ошибка: " + error.message);
-      else alert("Ссылка для восстановления отправлена на почту!");
+    window.loadReviews = async function() {
+      const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
+      document.getElementById('reviews-list').innerHTML = (data || []).map(r => `
+        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
+          <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          <p style="font-style:italic; font-size:14px;">«${r.review_text}»</p>
+        </div>
+      `).join('');
     };
 
-    window.checkUserRole = async function() {
+    window.loadMyBookings = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) return;
-
-      const role = user.user_metadata.role || 'parent';
+      const container = document.getElementById('my-bookings-list');
+      if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
       
-      if (role === 'business') {
-        document.getElementById('business-auth-warning').style.display = 'none';
-        document.getElementById('business-panel').style.display = 'block';
-        window.loadMyBusinessClasses(); 
-      } else {
-        document.getElementById('business-auth-warning').style.display = 'block';
-        document.getElementById('business-panel').style.display = 'none';
-      }
-      
-      document.querySelector('.saved-link span').textContent = user.email.split('@')[0];
+      const { data } = await supabaseClient.from('ryadom').select('*').eq('parent_phone', user.phone || 'none'); // Простая проверка
+      container.innerHTML = (data || []).map(b => `
+        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px;">
+          <h3>${b.class_title}</h3>
+          <p>Ребёнок: ${b.child_name}</p>
+        </div>
+      `).join('') || '<p>Нет записей.</p>';
     };
 
     window.checkBusinessAuth = async function() {
@@ -787,78 +762,22 @@
         document.getElementById('business-auth-warning').style.display = 'block';
         document.getElementById('business-panel').style.display = 'none';
       } else {
-        window.checkUserRole();
+        document.getElementById('business-auth-warning').style.display = 'none';
+        document.getElementById('business-panel').style.display = 'block';
       }
     };
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session) window.checkUserRole();
-    });
-
-    // 6. БИЗНЕС: ДОБАВЛЕНИЕ ЗАНЯТИЙ (С СОХРАНЕНИЕМ В БАЗУ)
-    document.getElementById('new-class-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      if (!document.getElementById('demo-payment').checked) {
-        alert("Подтвердите оплату размещения (демо).");
-        return;
-      }
-
+    window.loadMyBusinessClasses = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
-      
-      const newClass = {
-        title: document.getElementById('new-title').value,
-        category: document.getElementById('new-category').value,
-        address: document.getElementById('new-address').value,
-        price: parseInt(document.getElementById('new-price').value),
-        studio_id: user.id, 
-        coords: [55.566, 37.545] // Заглушка для карты
-      };
-
-      // Сохраняем в базу (В таблицу classes, если вы ее создали, или в localStorage)
-      // Для простоты на защите демо-версия сохраняет в localStorage
-      let myClasses = JSON.parse(localStorage.getItem('my-business-classes') || '[]');
-      myClasses.push(newClass);
-      localStorage.setItem('my-business-classes', JSON.stringify(myClasses));
-
-      alert('Занятие успешно оплачено и опубликовано (Демо-режим)!');
-      document.getElementById('new-class-form').reset();
-      document.getElementById('add-class-form').style.display = 'none';
-      window.loadMyBusinessClasses();
-    });
-
-    window.loadMyBusinessClasses = function() {
-      const myClasses = JSON.parse(localStorage.getItem('my-business-classes') || '[]');
-      const container = document.getElementById('my-classes-list');
-      
-      if (myClasses.length === 0) {
-        container.innerHTML = '<p>У вас пока нет опубликованных занятий.</p>';
-        return;
-      }
-
-      container.innerHTML = myClasses.map(c => `
-        <div style="background: #fff; border: 1px solid var(--line); padding: 20px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between;">
-          <div>
-            <h3 style="margin: 0 0 5px;">${c.title}</h3>
-            <p style="margin: 0; font-size: 12px; color: var(--muted);">${c.category} · ${c.address}</p>
-          </div>
-          <div style="font-weight: bold; font-size: 18px;">${c.price} ₽</div>
+      const { data } = await supabaseClient.from('classes').select('*').eq('studio_id', user.id);
+      document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
+        <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between;">
+          <b>${c.title}</b> <span>${c.price} ₽</span>
         </div>
       `).join('');
     };
 
-    // 7. ИНИЦИАЛИЗАЦИЯ КАРТЫ
-    document.addEventListener("DOMContentLoaded", () => {
-      map = L.map('map').setView([55.550, 37.535], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-      
-      const uniqueStudios = [...new Map(items.map(item => [item.studio, item])).values()];
-      uniqueStudios.forEach(s => { 
-        L.marker(s.coords).addTo(map).bindPopup(`<b>${s.studio}</b><br>${s.address}`); 
-      });
-
-      window.renderGrid('featured', items.slice(0, 3));
-    });
+    supabaseClient.auth.onAuthStateChange(() => window.checkAuthStatus());
   </script>
 </body>
 </html>
