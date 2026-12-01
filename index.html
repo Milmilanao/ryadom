@@ -95,7 +95,32 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    @media(max-width:950px){.hero{grid-template-columns:1fr}.hero-photo{height:400px}.card-grid{grid-template-columns:1fr}.header nav{display:none}.header{height:auto;padding:15px 5%;flex-wrap:wrap;justify-content:center}.header nav {width:100%; justify-content:center; margin-top:15px; gap:15px;}}
+    /* ИСПРАВЛЕНО: Адаптивность для телефонов */
+    @media(max-width:950px){
+      .hero{grid-template-columns:1fr}
+      .hero-photo{height:400px}
+      .card-grid{grid-template-columns:1fr}
+      
+      /* Делаем шапку переносимой и показываем меню */
+      .header{
+        height:auto; 
+        padding:15px 5%; 
+        flex-wrap:wrap; 
+        justify-content:center;
+      }
+      .header nav {
+        width:100%; 
+        justify-content:center; 
+        margin-top:15px; 
+        gap:15px; 
+        flex-wrap:wrap; 
+        display:flex; /* Принудительно показываем меню */
+        order: 3; /* Ставим меню в самый низ шапки */
+      }
+      .header nav a { font-size: 12px; }
+      .logo { order: 1; }
+      .saved-link { order: 2; position: absolute; right: 5%; top: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -222,9 +247,7 @@
           </div>
           <div class="form-group">
             <label>Выберите аватар</label>
-            <div class="avatar-grid" id="avatar-picker">
-              <!-- Аватарки добавятся через JS -->
-            </div>
+            <div class="avatar-grid" id="avatar-picker"></div>
           </div>
           <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
         </div>
@@ -441,11 +464,14 @@
     window.renderGrid = function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
       const html = sortedList.map(a => {
+        // Защита от пустой картинки
+        const imgUrl = (a.image && a.image.startsWith('http')) ? a.image : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+        
         return `
         <article class="card">
           ${a.promo ? '<div class="promo-badge">★ Рекомендуем</div>' : ''}
           <div class="card-photo">
-            <img src="${a.image}" alt="${a.title}">
+            <img src="${imgUrl}" alt="${a.title}">
             <span class="category-label">${a.category}</span>
           </div>
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
@@ -471,17 +497,13 @@
 
     // 5. АВТОРИЗАЦИЯ И ЗАПИСЬ
     window.tryBook = async function(id, title) {
-      // Проверяем, вошел ли пользователь
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
-        // Если не вошел - показываем окно авторизации
         window.openAuthModal();
-        // Сохраняем ID занятия, чтобы после входа сразу открыть форму
         localStorage.setItem('pending_booking_id', id);
         localStorage.setItem('pending_booking_title', title);
         return;
       }
-      // Если вошел - открываем форму записи
       window.openBookingModal(id, title);
     };
 
@@ -503,7 +525,6 @@
         window.closeModal('auth-modal');
         window.showToast('Вы вошли!');
         window.checkAuthStatus();
-        // Проверяем, не хотели ли мы записаться перед входом
         const pendingId = localStorage.getItem('pending_booking_id');
         if (pendingId) {
           window.openBookingModal(pendingId, localStorage.getItem('pending_booking_title'));
@@ -600,6 +621,7 @@
       const age = parseInt(document.getElementById('child-age').value);
       const phone = document.getElementById('parent-phone').value;
 
+      // ВАЖНО: Проверьте, что таблица называется 'ryadom' в вашей базе
       const { error } = await supabaseClient.from('ryadom').insert([{ 
         class_id: currentClassId, 
         class_title: document.getElementById('modal-class-title').textContent,
@@ -624,7 +646,7 @@
       const isPromo = document.getElementById('buy-promo').checked;
       const imageUrl = document.getElementById('new-image').value || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
 
-      // Сохраняем в БД
+      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { error } = await supabaseClient.from('classes').insert([{
         title: document.getElementById('new-title').value,
         category: document.getElementById('new-category').value,
@@ -637,24 +659,32 @@
       }]);
 
       if (error) {
-        alert("Ошибка БД: " + error.message + "\nВозможно, вы не создали таблицу 'classes'.");
+        alert("Ошибка БД: " + error.message + "\nПроверьте, создана ли таблица 'classes'.");
       } else {
         window.showToast('Занятие опубликовано!');
         document.getElementById('new-class-form').reset();
         document.getElementById('add-class-form').style.display = 'none';
-        window.loadClassesFromDB(); // Обновляем каталог
+        window.loadClassesFromDB();
       }
     });
 
     window.loadClassesFromDB = async function() {
+      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
-        // Добавляем загруженные занятия к дефолтным (или заменяем)
         const dbItems = data.map(c => ({
-          id: c.id, title: c.title, category: c.category, image: c.image_url, 
-          price: c.price, coords: [c.lat, c.lng], promo: c.is_promo
+          id: c.id, 
+          title: c.title, 
+          category: c.category, 
+          image: c.image_url, 
+          price: c.price, 
+          coords: [c.lat || 55.566, c.lng || 37.545], 
+          promo: c.is_promo
         }));
-        items = [...defaultItems, ...dbItems]; // Объединяем
+        
+        // Объединяем дефолтные и добавленные занятия
+        items = [...defaultItems, ...dbItems]; 
+        
         window.renderGrid('featured', items.slice(0, 3));
         if(document.getElementById('page-catalog').classList.contains('active')) {
           window.renderGrid('catalog-grid', items);
@@ -664,11 +694,9 @@
 
     // 9. КАРТЫ
     document.addEventListener("DOMContentLoaded", () => {
-      // Карта на главной
       map = L.map('map').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
       
-      // Карта в кабинете бизнеса
       businessMap = L.map('business-map-picker').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
       
@@ -677,7 +705,6 @@
         businessMarker = L.marker(e.latlng).addTo(businessMap);
       });
 
-      // Загружаем занятия из БД при старте
       window.loadClassesFromDB();
     });
 
@@ -747,7 +774,7 @@
       const container = document.getElementById('my-bookings-list');
       if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
       
-      const { data } = await supabaseClient.from('ryadom').select('*').eq('parent_phone', user.phone || 'none'); // Простая проверка
+      const { data } = await supabaseClient.from('ryadom').select('*');
       container.innerHTML = (data || []).map(b => `
         <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px;">
           <h3>${b.class_title}</h3>
@@ -764,17 +791,19 @@
       } else {
         document.getElementById('business-auth-warning').style.display = 'none';
         document.getElementById('business-panel').style.display = 'block';
+        window.loadMyBusinessClasses();
       }
     };
 
     window.loadMyBusinessClasses = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
+      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { data } = await supabaseClient.from('classes').select('*').eq('studio_id', user.id);
       document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
         <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between;">
           <b>${c.title}</b> <span>${c.price} ₽</span>
         </div>
-      `).join('');
+      `).join('') || '<p>У вас пока нет занятий.</p>';
     };
 
     supabaseClient.auth.onAuthStateChange(() => window.checkAuthStatus());
