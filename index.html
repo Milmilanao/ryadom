@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#f8f5ef">
   <title>Рядом — Разовые занятия для детей</title>
   
-  <!-- Иконка сайта -->
   <link rel="icon" href="logo.jpeg" type="image/jpeg">
   
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -372,6 +371,7 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
@@ -593,20 +593,60 @@
       const phone = document.getElementById('parent-phone').value;
       const { data: { user } } = await supabaseClient.auth.getUser();
 
-      // Сохраняем EMAIL пользователя в базу, чтобы потом найти его записи
       const { error } = await supabaseClient.from('ryadom').insert([{ 
         class_id: currentClassId, 
         class_title: document.getElementById('modal-class-title').textContent,
         child_name: name, child_age: age, parent_phone: phone,
-        user_email: user ? user.email : 'guest' // Добавляем email для связи
+        user_email: user ? user.email : 'guest'
       }]);
 
       if (error) alert("Ошибка: " + error.message);
       else {
         window.closeModal('booking-modal');
         window.showToast('Вы успешно записались!');
-        window.renderGrid('catalog-grid', items); // Обновляем места
+        window.renderGrid('catalog-grid', items); 
         window.renderGrid('featured', items.slice(0, 3));
+      }
+    });
+
+    // ДОБАВЛЕНО: Открытие модалки отзыва
+    window.openReviewModal = function(id, title) {
+      document.getElementById('review-class-title').textContent = title;
+      document.getElementById('review-modal').dataset.classId = id;
+      document.getElementById('review-modal').dataset.classTitle = title;
+      document.getElementById('review-modal').style.display = 'flex';
+    };
+
+    // ДОБАВЛЕНО: Отправка отзыва в базу
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-review-btn');
+      btn.disabled = true;
+      btn.textContent = 'Отправка...';
+
+      const rating = parseInt(document.getElementById('review-rating').value);
+      const text = document.getElementById('review-text').value;
+      const classId = document.getElementById('review-modal').dataset.classId;
+      const classTitle = document.getElementById('review-modal').dataset.classTitle;
+      const { data: { user } } = await supabaseClient.auth.getUser();
+
+      const { error } = await supabaseClient.from('reviews').insert([{ 
+        class_id: classId, 
+        class_title: classTitle,
+        parent_name: user ? user.email.split('@')[0] : 'Аноним',
+        rating: rating,
+        review_text: text
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = 'Отправить';
+
+      if (error) alert("Ошибка: " + error.message);
+      else {
+        document.getElementById('review-modal').style.display = 'none';
+        document.getElementById('review-form').reset();
+        window.showToast('Спасибо за ваш отзыв!');
+        if(document.getElementById('page-reviews').classList.contains('active')) window.loadReviews();
       }
     });
 
@@ -719,7 +759,6 @@
       `).join('');
     };
 
-    // ИСПРАВЛЕНО: Теперь ищем записи по Email пользователя!
     window.loadMyBookings = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       const container = document.getElementById('my-bookings-list');
@@ -740,8 +779,9 @@
             <h3 style="margin:0 0 5px;">${b.class_title}</h3>
             <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
             <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
+            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
           </div>
         </div>
       `).join('');
