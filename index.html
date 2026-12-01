@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8f5ef">
   <title>Рядом — Разовые занятия для детей</title>
   
-  <!-- Иконка сайта (домик) -->
-  <link rel="icon" href="logo.png" type="image/png">
+  <!-- Иконка сайта -->
+  <link rel="icon" href="logo.jpeg" type="image/jpeg">
   
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,7 +24,7 @@
     .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px; position:relative; z-index:100;}
     .logo{font-weight:800;font-size:35px;letter-spacing:-2px;display:flex;align-items:center;line-height:1;cursor:pointer}
     .logo span{color:#b17a91}
-    .logo img{width:48px;height:48px;border-radius:12px;margin-right:10px;object-fit:contain;}
+    .logo img{width:48px;height:48px;border-radius:12px;margin-right:10px;object-fit:cover;}
     .header nav{display:flex;gap:34px;font-size:13px}
     .header nav a{cursor:pointer;transition:color 0.2s; padding-bottom: 5px; border-bottom: 1px solid transparent;}
     .header nav a:hover,.header nav a.active{color:var(--terra);border-bottom:1px solid var(--terra)}
@@ -54,7 +54,6 @@
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
     
-    /* Карточки */
     .card-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:30px}
     .card{position:relative;min-width:0;background:#fff;padding:15px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.03); display:flex; flex-direction:column;}
     .card-photo{height:240px;overflow:hidden;position:relative;border-radius:7px;background:#e5ded3;display:block; margin-bottom:15px;}
@@ -68,7 +67,6 @@
     .card-foot{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center; flex-wrap:wrap; gap:10px;}
     .card-foot strong{font-size:16px;}
     
-    /* Модалки и формы */
     .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px; overflow-y:auto;}
     .modal{background:#fff;padding:35px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2); margin:auto;}
     .modal h2{margin-bottom:15px; font-size:26px;}
@@ -78,7 +76,6 @@
     .modal-actions{display:flex; gap:10px; margin-top:25px;}
     .modal-actions button{flex:1;}
     
-    /* Карта и автарки */
     #map-container{display:none;padding:40px 0;margin-top:20px;}
     #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid var(--line);}
     #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
@@ -88,7 +85,6 @@
     .avatar-option:hover { transform: scale(1.1); }
     .avatar-option.selected { border-color: var(--terra); transform: scale(1.1); }
 
-    /* Вкладки и кабинет */
     .page-content{display:none;animation:fadeIn 0.3s ease}
     .page-content.active{display:block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -99,7 +95,6 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    /* Адаптивность (чтобы на телефоне было меню) */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
@@ -116,7 +111,7 @@
 
   <header class="header">
     <a class="logo" onclick="switchTab('home')">
-      <img src="logo.png" alt="Логотип">
+      <img src="logo.jpeg" alt="Логотип">
       рядом<span>.</span>
     </a>
     <nav>
@@ -130,7 +125,6 @@
 
   <main>
     
-    <!-- ГЛАВНАЯ -->
     <div id="page-home" class="page-content active">
       <section class="hero">
         <div class="hero-copy">
@@ -140,7 +134,6 @@
           <a class="btn" onclick="switchTab('catalog')">Найти занятие <span>↗</span></a>
         </div>
         <div class="hero-photo">
-          <!-- Фото на главной: Рисование -->
           <img src="painting.jpg" alt="Дети рисуют">
           <span class="photo-label">Порисовать. Испачкаться. Попросить ещё.</span>
           <div class="photo-stamp">Без<br><em>абонемента</em><br>на месяц</div>
@@ -164,7 +157,6 @@
       </section>
     </div>
 
-    <!-- КАТАЛОГ -->
     <div id="page-catalog" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Все занятия</span>
@@ -173,7 +165,6 @@
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
-    <!-- ОТЗЫВЫ -->
     <div id="page-reviews" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Отзывы родителей</span>
@@ -182,7 +173,6 @@
       <div id="reviews-list" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:30px; margin-bottom:80px;"></div>
     </div>
 
-    <!-- ДЛЯ СТУДИЙ -->
     <div id="page-partners" class="page-content">
       <section style="position:relative; background:var(--pink); padding:70px 6%; margin-top:35px; border-radius:7px; overflow:hidden;">
         <span class="eyebrow">Для студий и бизнеса</span>
@@ -207,7 +197,6 @@
       </section>
     </div>
 
-    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div id="page-saved" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Личный кабинет</span>
@@ -244,7 +233,6 @@
       </div>
     </div>
 
-    <!-- КАБИНЕТ БИЗНЕСА -->
     <div id="page-business" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Кабинет партнера</span>
@@ -325,7 +313,6 @@
     </div>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ -->
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
@@ -351,7 +338,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ -->
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
@@ -386,7 +372,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
@@ -419,12 +404,10 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   
   <script>
-    // 1. НАСТРОЙКА SUPABASE
     const SUPABASE_URL = 'https://cuvuapzokkxqygehchzz.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 2. ДАННЫЕ ПО УМОЛЧАНИЮ (С ВАШИМИ КАРТИНКАМИ)
     const defaultItems = [
       {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], promo: true, max_seats: 5},
       {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], promo: false, max_seats: 8},
@@ -436,7 +419,6 @@
     let currentClassId = null;
     let map, businessMap, businessMarker;
 
-    // 3. НАВИГАЦИЯ
     window.switchTab = function(tabId) {
       document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
       document.getElementById('page-' + tabId).classList.add('active');
@@ -454,24 +436,18 @@
       window.scrollTo(0, 0);
     };
 
-    // 4. РЕНДЕР КАРТОЧЕК (С ПОДСЧЕТОМ МЕСТ)
     window.renderGrid = async function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
-      
-      // Запрос к базе, чтобы узнать, сколько записей на каждое занятие
       const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id');
       
       const html = sortedList.map(a => {
-        // Считаем занятые места
         const bookedCount = (allBookings && !error) ? allBookings.filter(b => b.class_id === a.id).length : 0;
-        const maxSeats = a.max_seats || 10; // Если мест не указано, по умолчанию 10
+        const maxSeats = a.max_seats || 10; 
         const seatsLeft = maxSeats - bookedCount;
         const isFull = seatsLeft <= 0;
 
-        // Защита от пустой картинки
         const imgUrl = (a.image && (a.image.startsWith('http') || a.image.includes('.jpg') || a.image.includes('.png') || a.image.includes('.jpeg'))) 
-          ? a.image 
-          : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+          ? a.image : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
         
         return `
         <article class="card">
@@ -483,9 +459,7 @@
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
           <p>${a.category} · Разовое посещение</p>
-          
           <span class="seats-info">${isFull ? 'Мест нет' : 'Свободно мест: ' + seatsLeft}</span>
-          
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
             <div style="display:flex; gap:10px;">
@@ -504,7 +478,6 @@
       document.getElementById('tab-favs-count').textContent = favorites.length;
     };
 
-    // 5. АВТОРИЗАЦИЯ И ЗАПИСЬ
     window.tryBook = async function(id, title) {
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
@@ -516,13 +489,8 @@
       window.openBookingModal(id, title);
     };
 
-    window.openAuthModal = function() {
-      document.getElementById('auth-modal').style.display = 'flex';
-    };
-
-    window.closeModal = function(modalId) {
-      document.getElementById(modalId).style.display = 'none';
-    };
+    window.openAuthModal = function() { document.getElementById('auth-modal').style.display = 'flex'; };
+    window.closeModal = function(modalId) { document.getElementById(modalId).style.display = 'none'; };
 
     document.getElementById('login-btn').addEventListener('click', async (e) => {
       e.preventDefault();
@@ -557,7 +525,7 @@
       if (!email) return alert("Введите email!");
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
       if (error) alert("Ошибка: " + error.message);
-      else alert("Ссылка для восстановления отправлена на почту!");
+      else alert("Ссылка отправлена на почту!");
     };
 
     window.checkAuthStatus = async function() {
@@ -572,7 +540,6 @@
       }
     };
 
-    // 6. ПРОФИЛЬ (АВАТАРКИ)
     const avatars = [
       'https://api.dicebear.com/7.x/bottts/svg?seed=Felix',
       'https://api.dicebear.com/7.x/bottts/svg?seed=Aneka',
@@ -585,9 +552,7 @@
       const picker = document.getElementById('avatar-picker');
       const savedAvatar = localStorage.getItem('ryadom-avatar') || avatars[0];
       const savedName = localStorage.getItem('ryadom-name') || '';
-      
       document.getElementById('profile-name').value = savedName;
-      
       picker.innerHTML = avatars.map(url => `
         <img src="${url}" class="avatar-option ${url === savedAvatar ? 'selected' : ''}" onclick="selectAvatar(this, '${url}')" alt="Аватар">
       `).join('');
@@ -604,7 +569,6 @@
       window.showToast('Настройки сохранены!');
     };
 
-    // 7. БИЗНЕС И КАЛЬКУЛЯТОР
     window.calcCommission = function() {
       const price = parseInt(document.getElementById('new-price').value) || 0;
       const info = document.getElementById('commission-info');
@@ -613,9 +577,7 @@
         const fee = Math.round(price * 0.2);
         document.getElementById('studio-earn').textContent = price - fee;
         document.getElementById('service-fee').textContent = fee;
-      } else {
-        info.style.display = 'none';
-      }
+      } else { info.style.display = 'none'; }
     };
 
     window.openBookingModal = function(id, title) {
@@ -629,21 +591,25 @@
       const name = document.getElementById('child-name').value;
       const age = parseInt(document.getElementById('child-age').value);
       const phone = document.getElementById('parent-phone').value;
+      const { data: { user } } = await supabaseClient.auth.getUser();
 
+      // Сохраняем EMAIL пользователя в базу, чтобы потом найти его записи
       const { error } = await supabaseClient.from('ryadom').insert([{ 
         class_id: currentClassId, 
         class_title: document.getElementById('modal-class-title').textContent,
-        child_name: name, child_age: age, parent_phone: phone 
+        child_name: name, child_age: age, parent_phone: phone,
+        user_email: user ? user.email : 'guest' // Добавляем email для связи
       }]);
 
       if (error) alert("Ошибка: " + error.message);
       else {
         window.closeModal('booking-modal');
         window.showToast('Вы успешно записались!');
+        window.renderGrid('catalog-grid', items); // Обновляем места
+        window.renderGrid('featured', items.slice(0, 3));
       }
     });
 
-    // 8. БИЗНЕС: КАРТА И ДОБАВЛЕНИЕ
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { data: { user } } = await supabaseClient.auth.getUser();
@@ -661,15 +627,11 @@
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
         studio_id: user.id,
-        lat: lat,
-        lng: lng,
-        is_promo: isPromo,
-        max_seats: maxSeats
+        lat: lat, lng: lng, is_promo: isPromo, max_seats: maxSeats
       }]);
 
-      if (error) {
-        alert("Ошибка БД: " + error.message + "\nПроверьте таблицу 'classes'.");
-      } else {
+      if (error) alert("Ошибка БД: " + error.message);
+      else {
         window.showToast('Занятие опубликовано!');
         document.getElementById('new-class-form').reset();
         document.getElementById('add-class-form').style.display = 'none';
@@ -681,38 +643,24 @@
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
         const dbItems = data.map(c => ({
-          id: c.id, 
-          title: c.title, 
-          category: c.category, 
-          image: c.image_url, 
-          price: c.price, 
-          coords: [c.lat || 55.566, c.lng || 37.545], 
-          promo: c.is_promo,
-          max_seats: c.max_seats || 10
+          id: c.id, title: c.title, category: c.category, image: c.image_url, 
+          price: c.price, coords: [c.lat || 55.566, c.lng || 37.545], promo: c.is_promo, max_seats: c.max_seats || 10
         }));
-        
         items = [...defaultItems, ...dbItems]; 
-        
         window.renderGrid('featured', items.slice(0, 3));
-        if(document.getElementById('page-catalog').classList.contains('active')) {
-          window.renderGrid('catalog-grid', items);
-        }
+        if(document.getElementById('page-catalog').classList.contains('active')) window.renderGrid('catalog-grid', items);
       }
     };
 
-    // 9. КАРТЫ
     document.addEventListener("DOMContentLoaded", () => {
       map = L.map('map').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-      
       businessMap = L.map('business-map-picker').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
-      
       businessMap.on('click', function(e) {
         if (businessMarker) businessMap.removeLayer(businessMarker);
         businessMarker = L.marker(e.latlng).addTo(businessMap);
       });
-
       window.loadClassesFromDB();
     });
 
@@ -720,31 +668,25 @@
       window.switchTab('home');
       document.getElementById('map-container').style.display = 'block';
       setTimeout(() => { map.invalidateSize(); }, 150);
-
       const target = [lat, lng];
       map.flyTo(target, 15);
-
       if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
       
       navigator.geolocation.getCurrentPosition(pos => {
         const user = [pos.coords.latitude, pos.coords.longitude];
         const url = `https://router.project-osrm.org/route/v1/foot/${user[1]},${user[0]};${target[1]},${target[0]}?overview=full&geometries=geojson`;
-        
         fetch(url).then(r => r.json()).then(data => {
           if (window.routeLayer) map.removeLayer(window.routeLayer);
           if (window.userMarker) map.removeLayer(window.userMarker);
-          
           const route = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
           window.routeLayer = L.polyline(route, {color: '#a3637d', weight: 5}).addTo(map);
           map.fitBounds(window.routeLayer.getBounds(), {padding: [20, 20]});
-          
           window.userMarker = L.circleMarker(user, {color: '#735263', fillColor: '#735263', fillOpacity: 1, radius: 8}).addTo(map).bindPopup('Вы здесь').openPopup();
           alert(`Маршрут до "${name}" построен! Время в пути: ~${Math.ceil(data.routes[0].duration/60)} мин.`);
         });
       });
     };
 
-    // 10. ВСПОМОГАТЕЛЬНЫЕ
     document.addEventListener('click', e => {
       const btn = e.target.closest('[data-save]');
       if (!btn) return;
@@ -777,18 +719,51 @@
       `).join('');
     };
 
+    // ИСПРАВЛЕНО: Теперь ищем записи по Email пользователя!
     window.loadMyBookings = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       const container = document.getElementById('my-bookings-list');
       if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
       
-      const { data } = await supabaseClient.from('ryadom').select('*');
-      container.innerHTML = (data || []).map(b => `
-        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px;">
-          <h3>${b.class_title}</h3>
-          <p>Ребёнок: ${b.child_name}</p>
+      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
+      
+      if (error || !data || data.length === 0) {
+        container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
+        document.getElementById('tab-bookings-count').textContent = 0;
+        return;
+      }
+
+      document.getElementById('tab-bookings-count').textContent = data.length;
+      container.innerHTML = data.map(b => `
+        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="margin:0 0 5px;">${b.class_title}</h3>
+            <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
+          </div>
         </div>
-      `).join('') || '<p>Нет записей.</p>';
+      `).join('');
+    };
+
+    window.switchCabinetTab = function(tab, el) {
+      document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      
+      document.getElementById('cabinet-favs').style.display = 'none';
+      document.getElementById('cabinet-bookings').style.display = 'none';
+      document.getElementById('cabinet-settings').style.display = 'none';
+
+      if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
+      if(tab === 'bookings') {
+        document.getElementById('cabinet-bookings').style.display = 'block';
+        window.loadMyBookings();
+      }
+      if(tab === 'settings') {
+        document.getElementById('cabinet-settings').style.display = 'block';
+        window.loadProfileSettings();
+      }
     };
 
     window.checkBusinessAuth = async function() {
