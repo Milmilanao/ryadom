@@ -371,7 +371,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
@@ -609,7 +608,6 @@
       }
     });
 
-    // ДОБАВЛЕНО: Открытие модалки отзыва
     window.openReviewModal = function(id, title) {
       document.getElementById('review-class-title').textContent = title;
       document.getElementById('review-modal').dataset.classId = id;
@@ -617,7 +615,6 @@
       document.getElementById('review-modal').style.display = 'flex';
     };
 
-    // ДОБАВЛЕНО: Отправка отзыва в базу
     document.getElementById('review-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submit-review-btn');
