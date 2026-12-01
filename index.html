@@ -89,7 +89,7 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    /* Адаптивность для телефонов */
+    /* Жесткая адаптивность для телефонов */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
@@ -120,6 +120,7 @@
 
   <main>
     
+    <!-- ГЛАВНАЯ -->
     <div id="page-home" class="page-content active">
       <section class="hero">
         <div class="hero-copy">
@@ -152,6 +153,7 @@
       </section>
     </div>
 
+    <!-- КАТАЛОГ -->
     <div id="page-catalog" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Все занятия</span>
@@ -160,6 +162,7 @@
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
+    <!-- ОТЗЫВЫ -->
     <div id="page-reviews" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Отзывы родителей</span>
@@ -168,6 +171,7 @@
       <div id="reviews-list" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:30px; margin-bottom:80px;"></div>
     </div>
 
+    <!-- ДЛЯ СТУДИЙ -->
     <div id="page-partners" class="page-content">
       <section style="position:relative; background:var(--pink); padding:70px 6%; margin-top:35px; border-radius:7px; overflow:hidden;">
         <span class="eyebrow">Для студий и бизнеса</span>
@@ -192,6 +196,7 @@
       </section>
     </div>
 
+    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div id="page-saved" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Личный кабинет</span>
@@ -212,6 +217,7 @@
       </div>
     </div>
 
+    <!-- КАБИНЕТ БИЗНЕСА -->
     <div id="page-business" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Кабинет партнера</span>
@@ -292,6 +298,7 @@
     </div>
   </footer>
 
+  <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ -->
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
@@ -317,6 +324,7 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ -->
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
@@ -351,6 +359,7 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
