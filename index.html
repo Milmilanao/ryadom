@@ -746,14 +746,29 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 15px)'; }, 3000);
     };
 
+    //  ФУНКЦИЯ ОТОБРАЖЕНИЯ ОТЗЫВОВ С АВАТАРКАМИ
     window.loadReviews = async function() {
       const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
-      document.getElementById('reviews-list').innerHTML = (data || []).map(r => `
+      
+      document.getElementById('reviews-list').innerHTML = (data || []).map(r => {
+        const avatarSeed = r.parent_name || 'Anonim';
+        const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${avatarSeed}`;
+
+        return `
         <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
           <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-          <p style="font-style:italic; font-size:14px;">«${r.review_text}»</p>
+          <p style="font-style:italic; font-size:14px; margin-bottom:20px;">«${r.review_text}»</p>
+          
+          <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px;">
+            <img src="${avatarUrl}" style="width:50px; height:50px; border-radius:50%; background:#f0f0f0;" alt="Аватар">
+            <div>
+              <p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p>
+              <p style="font-size:11px; color:var(--muted); margin:0;">Занятие: ${r.class_title}</p>
+            </div>
+          </div>
         </div>
-      `).join('');
+        `;
+      }).join('');
     };
 
     window.loadMyBookings = async function() {
