@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#f8f5ef">
   <title>Рядом — Разовые занятия для детей</title>
   
+  <!-- Иконка сайта (домик) -->
+  <link rel="icon" href="logo.png" type="image/png">
+  
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -20,7 +23,8 @@
     
     .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px; position:relative; z-index:100;}
     .logo{font-weight:800;font-size:35px;letter-spacing:-2px;display:flex;align-items:center;line-height:1;cursor:pointer}
-    .logo span{color:#b17a91}.logo img{width:48px;height:48px;border-radius:12px;margin-right:10px}
+    .logo span{color:#b17a91}
+    .logo img{width:48px;height:48px;border-radius:12px;margin-right:10px;object-fit:contain;}
     .header nav{display:flex;gap:34px;font-size:13px}
     .header nav a{cursor:pointer;transition:color 0.2s; padding-bottom: 5px; border-bottom: 1px solid transparent;}
     .header nav a:hover,.header nav a.active{color:var(--terra);border-bottom:1px solid var(--terra)}
@@ -95,28 +99,13 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    /* ИСПРАВЛЕНО: Адаптивность для телефонов */
+    /* Адаптивность (чтобы на телефоне было меню) */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
       .card-grid{grid-template-columns:1fr}
-      
-      /* Делаем шапку переносимой и показываем меню */
-      .header{
-        height:auto; 
-        padding:15px 5%; 
-        flex-wrap:wrap; 
-        justify-content:center;
-      }
-      .header nav {
-        width:100%; 
-        justify-content:center; 
-        margin-top:15px; 
-        gap:15px; 
-        flex-wrap:wrap; 
-        display:flex; /* Принудительно показываем меню */
-        order: 3; /* Ставим меню в самый низ шапки */
-      }
+      .header{height:auto; padding:15px 5%; flex-wrap:wrap; justify-content:center;}
+      .header nav {width:100%; justify-content:center; margin-top:15px; gap:15px; flex-wrap:wrap; display:flex; order: 3;}
       .header nav a { font-size: 12px; }
       .logo { order: 1; }
       .saved-link { order: 2; position: absolute; right: 5%; top: 15px; }
@@ -127,7 +116,7 @@
 
   <header class="header">
     <a class="logo" onclick="switchTab('home')">
-      <img src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=100&q=80" alt="Логотип">
+      <img src="logo.png" alt="Логотип">
       рядом<span>.</span>
     </a>
     <nav>
@@ -151,7 +140,8 @@
           <a class="btn" onclick="switchTab('catalog')">Найти занятие <span>↗</span></a>
         </div>
         <div class="hero-photo">
-          <img src="https://images.unsplash.com/photo-1519791883288-dc8bd696e667?auto=format&fit=crop&w=800&q=80" alt="Дети лепят">
+          <!-- Фото на главной: Рисование -->
+          <img src="painting.jpg" alt="Дети рисуют">
           <span class="photo-label">Порисовать. Испачкаться. Попросить ещё.</span>
           <div class="photo-stamp">Без<br><em>абонемента</em><br>на месяц</div>
         </div>
@@ -288,11 +278,15 @@
             </div>
             <div class="form-group">
               <label>Ссылка на фото (URL)</label>
-              <input type="url" id="new-image" placeholder="https://... (оставьте пустым для стандартной)">
+              <input type="url" id="new-image" placeholder="https://... (или оставьте пустым)">
             </div>
             <div class="form-group">
               <label>Цена (₽)</label>
               <input type="number" id="new-price" required placeholder="1000" oninput="calcCommission()">
+            </div>
+            <div class="form-group">
+              <label>Количество мест</label>
+              <input type="number" id="new-max-seats" required placeholder="10" value="10">
             </div>
             <div id="commission-info" style="background: var(--bg); padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 15px; display: none;">
               Студия получит: <b id="studio-earn">0</b> ₽ | Комиссия сервиса (20%): <b id="service-fee">0</b> ₽
@@ -430,11 +424,11 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 2. ДАННЫЕ ПО УМОЛЧАНИЮ
+    // 2. ДАННЫЕ ПО УМОЛЧАНИЮ (С ВАШИМИ КАРТИНКАМИ)
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'https://images.unsplash.com/photo-1565060169194-19fabf63012c?auto=format&fit=crop&w=600&q=80', price:1200, coords: [55.566, 37.545], promo: true},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=600&q=80', price:800, coords: [55.542, 37.530], promo: false},
-      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', price:950, coords: [55.538, 37.545], promo: true}
+      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], promo: true, max_seats: 5},
+      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], promo: false, max_seats: 8},
+      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', price:950, coords: [55.538, 37.545], promo: true, max_seats: 10}
     ];
 
     let items = [...defaultItems];
@@ -460,12 +454,24 @@
       window.scrollTo(0, 0);
     };
 
-    // 4. РЕНДЕР КАРТОЧЕК
-    window.renderGrid = function(containerId, list) {
+    // 4. РЕНДЕР КАРТОЧЕК (С ПОДСЧЕТОМ МЕСТ)
+    window.renderGrid = async function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
+      
+      // Запрос к базе, чтобы узнать, сколько записей на каждое занятие
+      const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id');
+      
       const html = sortedList.map(a => {
+        // Считаем занятые места
+        const bookedCount = (allBookings && !error) ? allBookings.filter(b => b.class_id === a.id).length : 0;
+        const maxSeats = a.max_seats || 10; // Если мест не указано, по умолчанию 10
+        const seatsLeft = maxSeats - bookedCount;
+        const isFull = seatsLeft <= 0;
+
         // Защита от пустой картинки
-        const imgUrl = (a.image && a.image.startsWith('http')) ? a.image : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+        const imgUrl = (a.image && (a.image.startsWith('http') || a.image.includes('.jpg') || a.image.includes('.png') || a.image.includes('.jpeg'))) 
+          ? a.image 
+          : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
         
         return `
         <article class="card">
@@ -477,11 +483,14 @@
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
           <p>${a.category} · Разовое посещение</p>
+          
+          <span class="seats-info">${isFull ? 'Мест нет' : 'Свободно мест: ' + seatsLeft}</span>
+          
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
             <div style="display:flex; gap:10px;">
               <a href="#" onclick="buildRouteToStudio(${a.coords[0]}, ${a.coords[1]}, '${a.title}'); return false;" style="color:var(--muted); font-size:11px;">Маршрут</a>
-              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="tryBook('${a.id}', '${a.title}')">Записаться</button>
+              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="tryBook('${a.id}', '${a.title}')" ${isFull ? 'disabled' : ''}>Записаться</button>
             </div>
           </div>
         </article>
@@ -621,7 +630,6 @@
       const age = parseInt(document.getElementById('child-age').value);
       const phone = document.getElementById('parent-phone').value;
 
-      // ВАЖНО: Проверьте, что таблица называется 'ryadom' в вашей базе
       const { error } = await supabaseClient.from('ryadom').insert([{ 
         class_id: currentClassId, 
         class_title: document.getElementById('modal-class-title').textContent,
@@ -645,8 +653,8 @@
       const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
       const isPromo = document.getElementById('buy-promo').checked;
       const imageUrl = document.getElementById('new-image').value || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+      const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
 
-      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { error } = await supabaseClient.from('classes').insert([{
         title: document.getElementById('new-title').value,
         category: document.getElementById('new-category').value,
@@ -655,11 +663,12 @@
         studio_id: user.id,
         lat: lat,
         lng: lng,
-        is_promo: isPromo
+        is_promo: isPromo,
+        max_seats: maxSeats
       }]);
 
       if (error) {
-        alert("Ошибка БД: " + error.message + "\nПроверьте, создана ли таблица 'classes'.");
+        alert("Ошибка БД: " + error.message + "\nПроверьте таблицу 'classes'.");
       } else {
         window.showToast('Занятие опубликовано!');
         document.getElementById('new-class-form').reset();
@@ -669,7 +678,6 @@
     });
 
     window.loadClassesFromDB = async function() {
-      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
         const dbItems = data.map(c => ({
@@ -679,10 +687,10 @@
           image: c.image_url, 
           price: c.price, 
           coords: [c.lat || 55.566, c.lng || 37.545], 
-          promo: c.is_promo
+          promo: c.is_promo,
+          max_seats: c.max_seats || 10
         }));
         
-        // Объединяем дефолтные и добавленные занятия
         items = [...defaultItems, ...dbItems]; 
         
         window.renderGrid('featured', items.slice(0, 3));
@@ -797,7 +805,6 @@
 
     window.loadMyBusinessClasses = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
-      // ВАЖНО: Убедитесь, что таблица называется 'classes' в базе!
       const { data } = await supabaseClient.from('classes').select('*').eq('studio_id', user.id);
       document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
         <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between;">
