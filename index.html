@@ -79,11 +79,6 @@
     #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid var(--line);}
     #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
     
-    .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
-    .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
-    .avatar-option:hover { transform: scale(1.1); }
-    .avatar-option.selected { border-color: var(--terra); transform: scale(1.1); }
-
     .page-content{display:none;animation:fadeIn 0.3s ease}
     .page-content.active{display:block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -94,6 +89,7 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
+    /* Адаптивность для телефонов */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
@@ -205,7 +201,6 @@
       <div class="cabinet-tabs">
         <div class="cabinet-tab active" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
         <div class="cabinet-tab" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
-        <div class="cabinet-tab" onclick="switchCabinetTab('settings', this)">Настройки профиля</div>
       </div>
 
       <div id="cabinet-favs">
@@ -214,21 +209,6 @@
       
       <div id="cabinet-bookings" style="display:none; margin-bottom:80px;">
         <div id="my-bookings-list"></div>
-      </div>
-
-      <div id="cabinet-settings" style="display:none; margin-bottom:80px; max-width:500px;">
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
-          <h3>Ваш профиль</h3>
-          <div class="form-group">
-            <label>Ваше Имя</label>
-            <input type="text" id="profile-name" placeholder="Ваше имя">
-          </div>
-          <div class="form-group">
-            <label>Выберите аватар</label>
-            <div class="avatar-grid" id="avatar-picker"></div>
-          </div>
-          <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
-        </div>
       </div>
     </div>
 
@@ -428,7 +408,6 @@
       if(tabId === 'saved') {
         window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
         window.loadMyBookings();
-        window.loadProfileSettings();
       }
       if(tabId === 'reviews') window.loadReviews();
       if(tabId === 'business') window.checkBusinessAuth();
@@ -537,35 +516,6 @@
           window.loadMyBusinessClasses();
         }
       }
-    };
-
-    const avatars = [
-      'https://api.dicebear.com/7.x/bottts/svg?seed=Felix',
-      'https://api.dicebear.com/7.x/bottts/svg?seed=Aneka',
-      'https://api.dicebear.com/7.x/bottts/svg?seed=Max',
-      'https://api.dicebear.com/7.x/bottts/svg?seed=Luna',
-      'https://api.dicebear.com/7.x/bottts/svg?seed=Bear'
-    ];
-
-    window.loadProfileSettings = function() {
-      const picker = document.getElementById('avatar-picker');
-      const savedAvatar = localStorage.getItem('ryadom-avatar') || avatars[0];
-      const savedName = localStorage.getItem('ryadom-name') || '';
-      document.getElementById('profile-name').value = savedName;
-      picker.innerHTML = avatars.map(url => `
-        <img src="${url}" class="avatar-option ${url === savedAvatar ? 'selected' : ''}" onclick="selectAvatar(this, '${url}')" alt="Аватар">
-      `).join('');
-    };
-
-    window.selectAvatar = function(el, url) {
-      document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
-      el.classList.add('selected');
-      localStorage.setItem('ryadom-avatar', url);
-    };
-
-    window.saveProfileSettings = function() {
-      localStorage.setItem('ryadom-name', document.getElementById('profile-name').value);
-      window.showToast('Настройки сохранены!');
     };
 
     window.calcCommission = function() {
@@ -746,7 +696,6 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 15px)'; }, 3000);
     };
 
-    //  ФУНКЦИЯ ОТОБРАЖЕНИЯ ОТЗЫВОВ С АВАТАРКАМИ
     window.loadReviews = async function() {
       const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
       
@@ -805,16 +754,11 @@
       
       document.getElementById('cabinet-favs').style.display = 'none';
       document.getElementById('cabinet-bookings').style.display = 'none';
-      document.getElementById('cabinet-settings').style.display = 'none';
 
       if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
       if(tab === 'bookings') {
         document.getElementById('cabinet-bookings').style.display = 'block';
         window.loadMyBookings();
-      }
-      if(tab === 'settings') {
-        document.getElementById('cabinet-settings').style.display = 'block';
-        window.loadProfileSettings();
       }
     };
 
