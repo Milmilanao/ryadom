@@ -27,8 +27,10 @@
     .header nav{display:flex;gap:34px;font-size:13px}
     .header nav a{cursor:pointer;transition:color 0.2s; padding-bottom: 5px; border-bottom: 1px solid transparent;}
     .header nav a:hover,.header nav a.active{color:var(--terra);border-bottom:1px solid var(--terra)}
-    .saved-link{display:flex;gap:9px;align-items:center;font-size:13px;cursor:pointer}
-    .saved-link b{border:1px solid var(--line);border-radius:50%;font-size:10px;width:23px;height:23px;display:grid;place-items:center;font-weight:500}
+    .user-menu{display:flex;gap:15px;align-items:center;font-size:13px;}
+    .user-menu b{border:1px solid var(--line);border-radius:50%;font-size:10px;width:23px;height:23px;display:grid;place-items:center;font-weight:500}
+    .btn-logout{background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline;}
+    .btn-logout:hover{color:var(--terra)}
     
     main{max-width:1440px;margin:auto;padding:0 5%}
     .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;font-weight:700;display:block;margin-bottom:24px}
@@ -80,7 +82,7 @@
     #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
     
     .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
-    .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+    .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; object-fit: cover;}
     .avatar-option:hover { transform: scale(1.1); }
     .avatar-option.selected { border-color: var(--terra); transform: scale(1.1); }
 
@@ -102,7 +104,7 @@
       .header nav {width:100%; justify-content:center; margin-top:15px; gap:15px; flex-wrap:wrap; display:flex; order: 3;}
       .header nav a { font-size: 12px; }
       .logo { order: 1; }
-      .saved-link { order: 2; position: absolute; right: 5%; top: 15px; }
+      .user-menu { order: 2; position: absolute; right: 5%; top: 15px; }
     }
   </style>
 </head>
@@ -119,7 +121,10 @@
       <a onclick="switchTab('reviews')" id="nav-reviews">Отзывы</a>
       <a onclick="switchTab('partners')" id="nav-partners">Для студий</a>
     </nav>
-    <a class="saved-link" onclick="switchTab('saved')">♡ <span>Мой выбор</span><b id="saved-count">0</b></a>
+    <div class="user-menu">
+      <a onclick="switchTab('saved')">♡ <span id="user-name">Мой выбор</span><b id="saved-count">0</b></a>
+      <button class="btn-logout" id="logout-btn" style="display:none;" onclick="logoutUser()">Выйти</button>
+    </div>
   </header>
 
   <main>
@@ -228,7 +233,7 @@
             <div class="avatar-grid" id="avatar-picker"></div>
           </div>
           <div class="form-group" style="margin-top:20px;">
-            <label>Или загрузите свое фото (с телефона или ПК)</label>
+            <label>Или загрузите свое фото</label>
             <input type="file" id="avatar-upload" accept="image/*" style="border: none; padding: 0;">
           </div>
           <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
@@ -305,14 +310,14 @@
 
   </main>
 
+  <!-- Обновленный подвал без упоминаний "учебный проект" -->
   <footer>
     <div class="footer-top">
       <a class="logo" onclick="switchTab('home')">рядом<span>.</span></a>
       <p>Занятия для детей.<br>В шаговой доступности.</p>
     </div>
     <div class="footer-bottom">
-      <span>© Рядом, 2026 · Учебный проект</span>
-      <span>Демонстрационные занятия · Без реальной оплаты</span>
+      <span>© Рядом, 2026</span>
     </div>
   </footer>
 
@@ -421,7 +426,7 @@
     let favorites = JSON.parse(localStorage.getItem('ryadom-favorites') || '[]');
     let currentClassId = null;
     let map, businessMap, businessMarker;
-    let currentUserProfile = null; // Храним профиль текущего пользователя
+    let currentUserProfile = null;
 
     window.switchTab = function(tabId) {
       document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
@@ -534,19 +539,35 @@
 
     window.checkAuthStatus = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
+      const logoutBtn = document.getElementById('logout-btn');
+      const userNameSpan = document.getElementById('user-name');
+
       if (user) {
-        document.querySelector('.saved-link span').textContent = user.email.split('@')[0];
-        
-        // Загружаем профиль пользователя из базы
+        logoutBtn.style.display = 'inline-block';
         const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-        if (profile) currentUserProfile = profile;
+        if (profile) {
+          currentUserProfile = profile;
+          userNameSpan.textContent = profile.name || user.email.split('@')[0];
+        } else {
+          userNameSpan.textContent = user.email.split('@')[0];
+        }
 
         if (user.user_metadata.role === 'business') {
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
           window.loadMyBusinessClasses();
         }
+      } else {
+        logoutBtn.style.display = 'none';
+        userNameSpan.textContent = 'Мой выбор';
+        currentUserProfile = null;
       }
+    };
+
+    window.logoutUser = async function() {
+      await supabaseClient.auth.signOut();
+      window.showToast('Вы вышли из аккаунта');
+      setTimeout(() => location.reload(), 1000);
     };
 
     // --- НАСТРОЙКИ ПРОФИЛЯ (БАЗА ДАННЫХ И ЗАГРУЗКА ФОТО) ---
@@ -563,7 +584,6 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return;
 
-      // Берем профиль из базы, если нет - создаем временный
       let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
       
       selectedAvatarUrl = profile?.avatar_url || defaultAvatars[0];
@@ -579,7 +599,7 @@
       document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
       el.classList.add('selected');
       selectedAvatarUrl = url;
-      document.getElementById('avatar-upload').value = ''; // Сбрасываем файл, если выбрали робота
+      document.getElementById('avatar-upload').value = '';
     };
 
     document.getElementById('avatar-upload').addEventListener('change', async (e) => {
@@ -593,16 +613,14 @@
       const fileName = `${user.id}-${Math.random()}.${fileExt}`;
       const filePath = `${fileName}`;
 
-      // Загружаем фото в папку avatars
       const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(filePath, file);
 
       if (uploadError) {
-        alert("Ошибка при загрузке фото: " + uploadError.message + "\nПроверьте, создана ли папка 'avatars' в Storage.");
+        alert("Ошибка при загрузке фото: " + uploadError.message);
       } else {
         const { data } = supabaseClient.storage.from('avatars').getPublicUrl(filePath);
         selectedAvatarUrl = data.publicUrl;
         
-        // Убираем выделение с роботов
         document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
         window.showToast('Фото загружено! Нажмите "Сохранить настройки".');
       }
@@ -614,7 +632,6 @@
 
       const name = document.getElementById('profile-name').value;
 
-      // Сохраняем или обновляем профиль в базе
       const { error } = await supabaseClient
         .from('profiles')
         .upsert({ 
@@ -628,11 +645,10 @@
       else {
         window.showToast('Профиль сохранен!');
         currentUserProfile = { name, avatar_url: selectedAvatarUrl };
-        document.querySelector('.saved-link span').textContent = name || user.email.split('@')[0];
+        document.getElementById('user-name').textContent = name || user.email.split('@')[0];
       }
     };
 
-    // --- БИЗНЕС И КАЛЬКУЛЯТОР ---
     window.calcCommission = function() {
       const price = parseInt(document.getElementById('new-price').value) || 0;
       const info = document.getElementById('commission-info');
@@ -692,7 +708,6 @@
       const classTitle = document.getElementById('review-modal').dataset.classTitle;
       const { data: { user } } = await supabaseClient.auth.getUser();
 
-      // Берем имя и аватар из профиля в базе, если нет - дефолт
       const authorName = currentUserProfile?.name || (user ? user.email.split('@')[0] : 'Аноним');
       const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
 
@@ -717,7 +732,6 @@
       }
     });
 
-    // --- ОТОБРАЖЕНИЕ ОТЗЫВОВ С АВАТАРКАМИ ИЗ ПРОФИЛЯ ---
     window.loadReviews = async function() {
       const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
       
@@ -741,7 +755,6 @@
       }).join('');
     };
 
-    // --- ОСТАЛЬНЫЕ ФУНКЦИИ ---
     window.loadMyBookings = async function() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       const container = document.getElementById('my-bookings-list');
@@ -841,6 +854,7 @@
         businessMarker = L.marker(e.latlng).addTo(businessMap);
       });
       window.loadClassesFromDB();
+      window.checkAuthStatus();
     });
 
     window.buildRouteToStudio = function(lat, lng, name) {
