@@ -79,6 +79,11 @@
     #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid var(--line);}
     #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
     
+    .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+    .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+    .avatar-option:hover { transform: scale(1.1); }
+    .avatar-option.selected { border-color: var(--terra); transform: scale(1.1); }
+
     .page-content{display:none;animation:fadeIn 0.3s ease}
     .page-content.active{display:block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -89,7 +94,6 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    /* Жесткая адаптивность для телефонов */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
@@ -120,7 +124,6 @@
 
   <main>
     
-    <!-- ГЛАВНАЯ -->
     <div id="page-home" class="page-content active">
       <section class="hero">
         <div class="hero-copy">
@@ -153,7 +156,6 @@
       </section>
     </div>
 
-    <!-- КАТАЛОГ -->
     <div id="page-catalog" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Все занятия</span>
@@ -162,7 +164,6 @@
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
-    <!-- ОТЗЫВЫ -->
     <div id="page-reviews" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Отзывы родителей</span>
@@ -171,7 +172,6 @@
       <div id="reviews-list" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:30px; margin-bottom:80px;"></div>
     </div>
 
-    <!-- ДЛЯ СТУДИЙ -->
     <div id="page-partners" class="page-content">
       <section style="position:relative; background:var(--pink); padding:70px 6%; margin-top:35px; border-radius:7px; overflow:hidden;">
         <span class="eyebrow">Для студий и бизнеса</span>
@@ -196,7 +196,6 @@
       </section>
     </div>
 
-    <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <div id="page-saved" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Личный кабинет</span>
@@ -206,6 +205,7 @@
       <div class="cabinet-tabs">
         <div class="cabinet-tab active" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
         <div class="cabinet-tab" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
+        <div class="cabinet-tab" onclick="switchCabinetTab('settings', this)">Настройки профиля</div>
       </div>
 
       <div id="cabinet-favs">
@@ -215,9 +215,27 @@
       <div id="cabinet-bookings" style="display:none; margin-bottom:80px;">
         <div id="my-bookings-list"></div>
       </div>
+
+      <div id="cabinet-settings" style="display:none; margin-bottom:80px; max-width:500px;">
+        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
+          <h3>Ваш профиль</h3>
+          <div class="form-group">
+            <label>Ваше Имя</label>
+            <input type="text" id="profile-name" placeholder="Ваше имя">
+          </div>
+          <div class="form-group">
+            <label>Выберите готовый аватар</label>
+            <div class="avatar-grid" id="avatar-picker"></div>
+          </div>
+          <div class="form-group" style="margin-top:20px;">
+            <label>Или загрузите свое фото (с телефона или ПК)</label>
+            <input type="file" id="avatar-upload" accept="image/*" style="border: none; padding: 0;">
+          </div>
+          <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
+        </div>
+      </div>
     </div>
 
-    <!-- КАБИНЕТ БИЗНЕСА -->
     <div id="page-business" class="page-content">
       <div class="page-head" style="padding:65px 0 35px;">
         <span class="eyebrow">Кабинет партнера</span>
@@ -298,7 +316,6 @@
     </div>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО ЗАПИСИ -->
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
@@ -324,7 +341,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ -->
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
@@ -359,7 +375,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ОТЗЫВА -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
@@ -406,6 +421,7 @@
     let favorites = JSON.parse(localStorage.getItem('ryadom-favorites') || '[]');
     let currentClassId = null;
     let map, businessMap, businessMarker;
+    let currentUserProfile = null; // Храним профиль текущего пользователя
 
     window.switchTab = function(tabId) {
       document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
@@ -417,6 +433,7 @@
       if(tabId === 'saved') {
         window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
         window.loadMyBookings();
+        window.loadProfileSettings();
       }
       if(tabId === 'reviews') window.loadReviews();
       if(tabId === 'business') window.checkBusinessAuth();
@@ -519,6 +536,11 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (user) {
         document.querySelector('.saved-link span').textContent = user.email.split('@')[0];
+        
+        // Загружаем профиль пользователя из базы
+        const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+        if (profile) currentUserProfile = profile;
+
         if (user.user_metadata.role === 'business') {
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
@@ -527,6 +549,90 @@
       }
     };
 
+    // --- НАСТРОЙКИ ПРОФИЛЯ (БАЗА ДАННЫХ И ЗАГРУЗКА ФОТО) ---
+    const defaultAvatars = [
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Felix',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Aneka',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Max',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Luna',
+      'https://api.dicebear.com/7.x/bottts/svg?seed=Bear'
+    ];
+    let selectedAvatarUrl = '';
+
+    window.loadProfileSettings = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return;
+
+      // Берем профиль из базы, если нет - создаем временный
+      let { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+      
+      selectedAvatarUrl = profile?.avatar_url || defaultAvatars[0];
+      document.getElementById('profile-name').value = profile?.name || '';
+
+      const picker = document.getElementById('avatar-picker');
+      picker.innerHTML = defaultAvatars.map(url => `
+        <img src="${url}" class="avatar-option ${url === selectedAvatarUrl ? 'selected' : ''}" onclick="selectAvatar(this, '${url}')" alt="Аватар">
+      `).join('');
+    };
+
+    window.selectAvatar = function(el, url) {
+      document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedAvatarUrl = url;
+      document.getElementById('avatar-upload').value = ''; // Сбрасываем файл, если выбрали робота
+    };
+
+    document.getElementById('avatar-upload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return alert('Войдите в аккаунт!');
+
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}-${Math.random()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      // Загружаем фото в папку avatars
+      const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(filePath, file);
+
+      if (uploadError) {
+        alert("Ошибка при загрузке фото: " + uploadError.message + "\nПроверьте, создана ли папка 'avatars' в Storage.");
+      } else {
+        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(filePath);
+        selectedAvatarUrl = data.publicUrl;
+        
+        // Убираем выделение с роботов
+        document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
+        window.showToast('Фото загружено! Нажмите "Сохранить настройки".');
+      }
+    });
+
+    window.saveProfileSettings = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return;
+
+      const name = document.getElementById('profile-name').value;
+
+      // Сохраняем или обновляем профиль в базе
+      const { error } = await supabaseClient
+        .from('profiles')
+        .upsert({ 
+          id: user.id, 
+          email: user.email, 
+          name: name, 
+          avatar_url: selectedAvatarUrl 
+        });
+
+      if (error) alert("Ошибка сохранения: " + error.message);
+      else {
+        window.showToast('Профиль сохранен!');
+        currentUserProfile = { name, avatar_url: selectedAvatarUrl };
+        document.querySelector('.saved-link span').textContent = name || user.email.split('@')[0];
+      }
+    };
+
+    // --- БИЗНЕС И КАЛЬКУЛЯТОР ---
     window.calcCommission = function() {
       const price = parseInt(document.getElementById('new-price').value) || 0;
       const info = document.getElementById('commission-info');
@@ -586,10 +692,15 @@
       const classTitle = document.getElementById('review-modal').dataset.classTitle;
       const { data: { user } } = await supabaseClient.auth.getUser();
 
+      // Берем имя и аватар из профиля в базе, если нет - дефолт
+      const authorName = currentUserProfile?.name || (user ? user.email.split('@')[0] : 'Аноним');
+      const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
+
       const { error } = await supabaseClient.from('reviews').insert([{ 
         class_id: classId, 
         class_title: classTitle,
-        parent_name: user ? user.email.split('@')[0] : 'Аноним',
+        parent_name: authorName,
+        avatar_url: authorAvatar,
         rating: rating,
         review_text: text
       }]);
@@ -605,6 +716,78 @@
         if(document.getElementById('page-reviews').classList.contains('active')) window.loadReviews();
       }
     });
+
+    // --- ОТОБРАЖЕНИЕ ОТЗЫВОВ С АВАТАРКАМИ ИЗ ПРОФИЛЯ ---
+    window.loadReviews = async function() {
+      const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
+      
+      document.getElementById('reviews-list').innerHTML = (data || []).map(r => {
+        const avatarUrl = r.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${r.parent_name}`;
+
+        return `
+        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
+          <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          <p style="font-style:italic; font-size:14px; margin-bottom:20px;">«${r.review_text}»</p>
+          
+          <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px;">
+            <img src="${avatarUrl}" style="width:50px; height:50px; border-radius:50%; background:#f0f0f0; object-fit: cover;" alt="Аватар">
+            <div>
+              <p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p>
+              <p style="font-size:11px; color:var(--muted); margin:0;">Занятие: ${r.class_title}</p>
+            </div>
+          </div>
+        </div>
+        `;
+      }).join('');
+    };
+
+    // --- ОСТАЛЬНЫЕ ФУНКЦИИ ---
+    window.loadMyBookings = async function() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      const container = document.getElementById('my-bookings-list');
+      if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
+      
+      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
+      
+      if (error || !data || data.length === 0) {
+        container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
+        document.getElementById('tab-bookings-count').textContent = 0;
+        return;
+      }
+
+      document.getElementById('tab-bookings-count').textContent = data.length;
+      container.innerHTML = data.map(b => `
+        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="margin:0 0 5px;">${b.class_title}</h3>
+            <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
+          </div>
+          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+            <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
+            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.switchCabinetTab = function(tab, el) {
+      document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      
+      document.getElementById('cabinet-favs').style.display = 'none';
+      document.getElementById('cabinet-bookings').style.display = 'none';
+      document.getElementById('cabinet-settings').style.display = 'none';
+
+      if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
+      if(tab === 'bookings') {
+        document.getElementById('cabinet-bookings').style.display = 'block';
+        window.loadMyBookings();
+      }
+      if(tab === 'settings') {
+        document.getElementById('cabinet-settings').style.display = 'block';
+        window.loadProfileSettings();
+      }
+    };
 
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -703,72 +886,6 @@
       el.style.opacity = '1';
       el.style.transform = 'translate(-50%, 0)';
       setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 15px)'; }, 3000);
-    };
-
-    window.loadReviews = async function() {
-      const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
-      
-      document.getElementById('reviews-list').innerHTML = (data || []).map(r => {
-        const avatarSeed = r.parent_name || 'Anonim';
-        const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${avatarSeed}`;
-
-        return `
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
-          <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-          <p style="font-style:italic; font-size:14px; margin-bottom:20px;">«${r.review_text}»</p>
-          
-          <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px;">
-            <img src="${avatarUrl}" style="width:50px; height:50px; border-radius:50%; background:#f0f0f0;" alt="Аватар">
-            <div>
-              <p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p>
-              <p style="font-size:11px; color:var(--muted); margin:0;">Занятие: ${r.class_title}</p>
-            </div>
-          </div>
-        </div>
-        `;
-      }).join('');
-    };
-
-    window.loadMyBookings = async function() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      const container = document.getElementById('my-bookings-list');
-      if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
-      
-      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
-      
-      if (error || !data || data.length === 0) {
-        container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
-        document.getElementById('tab-bookings-count').textContent = 0;
-        return;
-      }
-
-      document.getElementById('tab-bookings-count').textContent = data.length;
-      container.innerHTML = data.map(b => `
-        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <h3 style="margin:0 0 5px;">${b.class_title}</h3>
-            <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
-          </div>
-          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-            <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
-            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
-          </div>
-        </div>
-      `).join('');
-    };
-
-    window.switchCabinetTab = function(tab, el) {
-      document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      
-      document.getElementById('cabinet-favs').style.display = 'none';
-      document.getElementById('cabinet-bookings').style.display = 'none';
-
-      if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
-      if(tab === 'bookings') {
-        document.getElementById('cabinet-bookings').style.display = 'block';
-        window.loadMyBookings();
-      }
     };
 
     window.checkBusinessAuth = async function() {
