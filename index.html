@@ -276,6 +276,12 @@
               <label>Ссылка на фото (URL)</label>
               <input type="url" id="new-image" placeholder="https://... (или оставьте пустым)">
             </div>
+            
+            <div class="form-group">
+              <label>Или загрузите фото с устройства</label>
+              <input type="file" id="new-class-photo" accept="image/*" style="border: none; padding: 0;">
+            </div>
+
             <div class="form-group">
               <label>Цена (₽)</label>
               <input type="number" id="new-price" required placeholder="1000" oninput="calcCommission()">
@@ -800,16 +806,44 @@
       }
     };
 
+    // --- БИЗНЕС: ДОБАВЛЕНИЕ ЗАНЯТИЙ С ФОТО ---
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Публикация...';
+
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return alert('Войдите как студия!');
       
       const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
       const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
       const isPromo = document.getElementById('buy-promo').checked;
-      const imageUrl = document.getElementById('new-image').value || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
+      
+      let imageUrl = document.getElementById('new-image').value;
+      const fileInput = document.getElementById('new-class-photo');
+
+      // Если пользователь выбрал файл, загружаем его
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `class-${user.id}-${Math.random()}.${fileExt}`;
+        
+        const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
+        
+        if (uploadError) {
+          alert("Ошибка при загрузке фото: " + uploadError.message);
+          btn.disabled = false;
+          btn.textContent = 'Опубликовать занятие';
+          return;
+        }
+        
+        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
+        imageUrl = data.publicUrl;
+      }
+
+      if (!imageUrl) imageUrl = 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
 
       const { error } = await supabaseClient.from('classes').insert([{
         title: document.getElementById('new-title').value,
@@ -819,6 +853,9 @@
         studio_id: user.id,
         lat: lat, lng: lng, is_promo: isPromo, max_seats: maxSeats
       }]);
+
+      btn.disabled = false;
+      btn.textContent = 'Опубликовать занятие';
 
       if (error) alert("Ошибка БД: " + error.message);
       else {
