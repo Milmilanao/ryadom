@@ -814,7 +814,12 @@
       btn.textContent = 'Публикация...';
 
       const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) return alert('Войдите как студия!');
+      if (!user) {
+        alert('Войдите как студия!');
+        btn.disabled = false;
+        btn.textContent = 'Опубликовать занятие';
+        return;
+      }
       
       const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
       const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
@@ -824,11 +829,17 @@
       let imageUrl = document.getElementById('new-image').value;
       const fileInput = document.getElementById('new-class-photo');
 
-      // Если пользователь выбрал файл, загружаем его
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          alert('Файл слишком большой. Максимум 5 МБ.');
+          btn.disabled = false;
+          btn.textContent = 'Опубликовать занятие';
+          return;
+        }
+
         const fileExt = file.name.split('.').pop();
-        const fileName = `class-${user.id}-${Math.random()}.${fileExt}`;
+        const fileName = `class-${user.id}-${Date.now()}.${fileExt}`;
         
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
         
