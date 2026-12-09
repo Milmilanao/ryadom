@@ -65,7 +65,6 @@
     .heart[aria-pressed=true]{color:#a34e46;background:#f4cdc4}
     .card h3{margin:0 0 6px;font-size:20px}.card p{font-size:11px;margin-bottom:13px; flex-grow:1;}
     
-    /* Умные статусы мест */
     .seats-info{font-size:11px; font-weight:600; margin-bottom:10px; display:block; padding:4px 8px; border-radius:4px; width:fit-content;}
     .seats-green { background: #e3f2e1; color: #3b7a35; }
     .seats-yellow { background: #fff3cd; color: #856404; }
@@ -136,7 +135,13 @@
   <main>
     
     <div id="page-home" class="page-content active">
-      <section class="hero">
+      <!-- Пульс района -->
+      <div style="background: #fff; padding: 15px 20px; border-radius: 8px; margin-top:20px; display: flex; align-items: center; gap: 10px; font-size: 13px; border: 1px solid var(--line);">
+        <span style="display:inline-block; width:10px; height:10px; background:#3b7a35; border-radius:50%;"></span>
+        <b>Пульс района:</b> <span id="district-pulse">Загрузка данных...</span>
+      </div>
+
+      <section class="hero" style="padding-top:40px;">
         <div class="hero-copy">
           <span class="eyebrow">Для детей 5–12 лет и их родителей</span>
           <h1>На занятие<br><em>пешком.</em></h1>
@@ -158,12 +163,13 @@
         <div class="card-grid" id="featured"></div>
       </section>
 
-      <section id="map-container" class="section">
+      <!-- Карта с зоной доступности -->
+      <section id="map-container" class="section" style="padding-top:0;">
         <div class="section-title">
           <div><span class="eyebrow">Геоаналитика города</span><h2>Зона доступности</h2></div>
           <button class="text-link" style="background:none; border:none;" onclick="document.getElementById('map-container').style.display='none'">Скрыть карту ✕</button>
         </div>
-        <button class="btn" onclick="showUserRadius()" style="margin-bottom:15px;">Показать зону 15-минутной доступности</button>
+        <button class="btn" onclick="showUserRadius()" style="margin-bottom:15px;">Показать зону 15-мин. доступности</button>
         <div id="map"></div>
       </section>
     </div>
@@ -173,6 +179,14 @@
         <span class="eyebrow">Все занятия</span>
         <h1>Каталог разовых занятий</h1>
       </div>
+      
+      <!-- Умный фильтр -->
+      <div style="display:flex; gap:10px; margin-bottom:30px; flex-wrap:wrap;">
+        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('today')">Свободно сегодня</button>
+        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('tomorrow')">Свободно завтра</button>
+        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('all')">Все занятия</button>
+      </div>
+
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
@@ -213,37 +227,18 @@
         <h1>Мой выбор</h1>
       </div>
       
+      <!-- Поменяли местами Мои записи и Избранное -->
       <div class="cabinet-tabs">
-        <div class="cabinet-tab active" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
-        <div class="cabinet-tab" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
-        <div class="cabinet-tab" onclick="switchCabinetTab('settings', this)">Настройки профиля</div>
+        <div class="cabinet-tab active" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
+        <div class="cabinet-tab" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
       </div>
 
-      <div id="cabinet-favs">
-        <div class="card-grid" id="saved-grid" style="margin-bottom:80px;"></div>
-      </div>
-      
-      <div id="cabinet-bookings" style="display:none; margin-bottom:80px;">
+      <div id="cabinet-bookings" style="margin-bottom:80px;">
         <div id="my-bookings-list"></div>
       </div>
-
-      <div id="cabinet-settings" style="display:none; margin-bottom:80px; max-width:500px;">
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
-          <h3>Ваш профиль</h3>
-          <div class="form-group">
-            <label>Ваше Имя</label>
-            <input type="text" id="profile-name" placeholder="Ваше имя">
-          </div>
-          <div class="form-group">
-            <label>Выберите готовый аватар</label>
-            <div class="avatar-grid" id="avatar-picker"></div>
-          </div>
-          <div class="form-group" style="margin-top:20px;">
-            <label>Или загрузите свое фото</label>
-            <input type="file" id="avatar-upload" accept="image/*" style="border: none; padding: 0;">
-          </div>
-          <button class="btn" onclick="saveProfileSettings()" style="width:100%; margin-top:15px;">Сохранить настройки</button>
-        </div>
+      
+      <div id="cabinet-favs" style="display:none; margin-bottom:80px;">
+        <div class="card-grid" id="saved-grid"></div>
       </div>
     </div>
 
@@ -259,21 +254,25 @@
 
       <div id="business-panel" style="display: none; margin-bottom: 80px;">
         
-        <!-- АНАЛИТИКА ДЛЯ БИЗНЕСА -->
+        <!-- АНАЛИТИКА ДЛЯ БИЗНЕСА (Карта спроса и Поведение) -->
         <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); margin-bottom:30px;">
           <h3 style="margin-bottom:20px;">📊 Аналитика и поведение клиентов</h3>
-          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:20px;">
             <div style="background:var(--bg); padding:15px; border-radius:8px;">
-              <p style="font-size:11px; color:var(--muted); margin:0;">Пиковый день записей</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-peak-day">Загрузка...</p>
+              <p style="font-size:11px; color:var(--muted); margin:0;">Пиковый день</p>
+              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-peak-day">...</p>
             </div>
             <div style="background:var(--bg); padding:15px; border-radius:8px;">
               <p style="font-size:11px; color:var(--muted); margin:0;">Топ направление</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-top-category">Загрузка...</p>
+              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-top-category">...</p>
             </div>
             <div style="background:var(--bg); padding:15px; border-radius:8px;">
               <p style="font-size:11px; color:var(--muted); margin:0;">Отказы (нет мест)</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-rejections">Загрузка...</p>
+              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-rejections">...</p>
+            </div>
+            <div style="background:var(--bg); padding:15px; border-radius:8px;">
+              <p style="font-size:11px; color:var(--muted); margin:0;">Спрос по районам</p>
+              <p style="font-size:14px; font-weight:800; color:var(--terra); margin:5px 0 0;">Бутово: Высокий</p>
             </div>
           </div>
         </div>
@@ -290,33 +289,21 @@
               <label>Название</label>
               <input type="text" id="new-title" required placeholder="Например, Робототехника">
             </div>
-            
-            <!-- ВЫБОР ИЛИ СОЗДАНИЕ КАТЕГОРИИ -->
             <div class="form-group">
-              <label>Категория (выберите из списка или впишите свою)</label>
+              <label>Категория (выберите или впишите свою)</label>
               <input type="text" id="new-category" list="categories-list" required placeholder="Начните вводить...">
               <datalist id="categories-list">
-                <option value="Искусство">
-                <option value="Спорт">
-                <option value="Наука">
-                <option value="Танцы">
-                <option value="Музыка">
-                <option value="Театр">
-                <option value="Глина">
-                <option value="Рисование">
+                <option value="Искусство"><option value="Спорт"><option value="Наука"><option value="Танцы"><option value="Музыка"><option value="Театр"><option value="Глина"><option value="Рисование">
               </datalist>
             </div>
-
             <div class="form-group">
               <label>Ссылка на фото (URL)</label>
               <input type="url" id="new-image" placeholder="https://... (или оставьте пустым)">
             </div>
-            
             <div class="form-group">
               <label>Или загрузите фото с устройства</label>
               <input type="file" id="new-class-photo" accept="image/*" style="border: none; padding: 0;">
             </div>
-
             <div class="form-group">
               <label>Цена (₽)</label>
               <input type="number" id="new-price" required placeholder="1000" oninput="calcCommission()">
@@ -333,14 +320,12 @@
               <div id="business-map-picker"></div>
               <p style="font-size:11px; color:var(--muted); margin-top:5px;">Кликните по карте, чтобы выбрать адрес студии</p>
             </div>
-            
             <div style="background: var(--sage); padding: 15px; border-radius: 8px; margin: 20px 0;">
               <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
                 <input type="checkbox" id="buy-promo" style="width: auto;"> 
                 <span>Купить рекламное продвижение «Рекомендуем» (+500 ₽)</span>
               </label>
             </div>
-
             <button type="submit" class="btn" style="width: 100%;">Опубликовать занятие</button>
           </form>
         </div>
@@ -356,9 +341,7 @@
       <a class="logo" onclick="switchTab('home')">рядом<span>.</span></a>
       <p>Занятия для детей.<br>В шаговой доступности.</p>
     </div>
-    <div class="footer-bottom">
-      <span>© Рядом, 2026</span>
-    </div>
+    <div class="footer-bottom"><span>© Рядом, 2026</span></div>
   </footer>
 
   <!-- Модалки -->
@@ -367,18 +350,9 @@
       <h2>Запись на занятие</h2>
       <p id="modal-class-title" style="color:var(--terra); font-weight:600; font-size:15px;">Название</p>
       <form id="booking-form">
-        <div class="form-group">
-          <label>Имя ребёнка</label>
-          <input type="text" id="child-name" required placeholder="Например, Миша">
-        </div>
-        <div class="form-group">
-          <label>Возраст ребёнка</label>
-          <input type="number" id="child-age" required min="3" max="16" placeholder="7">
-        </div>
-        <div class="form-group">
-          <label>Телефон родителя</label>
-          <input type="tel" id="parent-phone" required placeholder="+7 (999) 000-00-00">
-        </div>
+        <div class="form-group"><label>Имя ребёнка</label><input type="text" id="child-name" required placeholder="Например, Миша"></div>
+        <div class="form-group"><label>Возраст ребёнка</label><input type="number" id="child-age" required min="3" max="16" placeholder="7"></div>
+        <div class="form-group"><label>Телефон родителя</label><input type="tel" id="parent-phone" required placeholder="+7 (999) 000-00-00"></div>
         <div class="modal-actions">
           <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('booking-modal')">Отмена</button>
           <button type="submit" class="btn" id="submit-btn">Записаться</button>
@@ -390,24 +364,13 @@
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
-      <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">Чтобы записаться на занятие, войдите или создайте аккаунт.</p>
       <div id="auth-message" style="color: var(--terra); margin-bottom: 15px; font-size: 13px; font-weight: 600;"></div>
-      
       <form id="auth-form">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="auth-email" required placeholder="mail@example.com">
-        </div>
-        <div class="form-group">
-          <label>Пароль</label>
-          <input type="password" id="auth-password" required placeholder="••••••">
-        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="auth-email" required placeholder="mail@example.com"></div>
+        <div class="form-group"><label>Пароль</label><input type="password" id="auth-password" required placeholder="••••••"></div>
         <div class="form-group">
           <label>Кто вы?</label>
-          <select id="auth-role">
-            <option value="parent">Я родитель</option>
-            <option value="business">Я студия</option>
-          </select>
+          <select id="auth-role"><option value="parent">Я родитель</option><option value="business">Я студия</option></select>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('auth-modal')">Отмена</button>
@@ -415,9 +378,6 @@
           <button type="button" class="btn" style="background: var(--sage); color: var(--ink);" id="register-btn">Регистрация</button>
         </div>
       </form>
-      <div style="text-align: center; margin-top: 15px;">
-        <button onclick="resetPassword()" class="text-link" style="background: none; border: none; font-size: 12px;">Забыли пароль?</button>
-      </div>
     </div>
   </div>
 
@@ -428,22 +388,10 @@
       <form id="review-form">
         <div class="form-group">
           <label>Оценка (1-5)</label>
-          <select id="review-rating" required>
-            <option value="5">5 ★ Отлично</option>
-            <option value="4">4 ★ Хорошо</option>
-            <option value="3">3 ★ Нормально</option>
-            <option value="2">2 ★ Плохо</option>
-            <option value="1">1 ★ Ужасно</option>
-          </select>
+          <select id="review-rating" required><option value="5">5 ★ Отлично</option><option value="4">4 ★ Хорошо</option><option value="3">3 ★ Нормально</option><option value="2">2 ★ Плохо</option><option value="1">1 ★ Ужасно</option></select>
         </div>
-        <div class="form-group">
-          <label>Ваш отзыв</label>
-          <textarea id="review-text" required rows="3" placeholder="Поделитесь впечатлениями..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Прикрепить фото (необязательно)</label>
-          <input type="file" id="review-photo" accept="image/*" style="border: none; padding: 0;">
-        </div>
+        <div class="form-group"><label>Ваш отзыв</label><textarea id="review-text" required rows="3"></textarea></div>
+        <div class="form-group"><label>Прикрепить фото</label><input type="file" id="review-photo" accept="image/*" style="border: none; padding: 0;"></div>
         <div class="modal-actions">
           <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('review-modal')">Отмена</button>
           <button type="submit" class="btn" id="submit-review-btn">Отправить</button>
@@ -461,7 +409,6 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 10 НОВЫХ СТУДИЙ (добавлены для наполнения каталога)
     const defaultItems = [
       {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], promo: true, max_seats: 5},
       {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], promo: false, max_seats: 8},
@@ -493,7 +440,11 @@
       if(tabId === 'saved') {
         window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
         window.loadMyBookings();
-        window.loadProfileSettings();
+        // Убедимся, что открыта вкладка "Мои записи"
+        document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector('.cabinet-tab').classList.add('active');
+        document.getElementById('cabinet-bookings').style.display = 'block';
+        document.getElementById('cabinet-favs').style.display = 'none';
       }
       if(tabId === 'reviews') window.loadReviews();
       if(tabId === 'business') window.checkBusinessAuth();
@@ -502,7 +453,7 @@
 
     window.renderGrid = async function(containerId, list) {
       const sortedList = [...list].sort((a, b) => (b.promo === true) - (a.promo === true));
-      const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id').eq('status', 'success');
+      const { data: allBookings, error } = await supabaseClient.from('ryadom').select('class_id').eq('status', 'active');
       
       const html = sortedList.map(a => {
         const bookedCount = (allBookings && !error) ? allBookings.filter(b => b.class_id === a.id).length : 0;
@@ -628,44 +579,45 @@
       }
     };
 
-    // УМНАЯ АНАЛИТИКА ДЛЯ БИЗНЕСА
+    // АНАЛИТИКА: Пульс района и Бизнес-статистика
     window.loadBusinessAnalytics = async function(studioId) {
-      // 1. Топ направление
       const { data: classes } = await supabaseClient.from('classes').select('id, category').eq('studio_id', studioId);
       if (classes && classes.length > 0) {
-        // Считаем, каких категорий больше всего у этой студии
         const catCount = {};
         classes.forEach(c => { catCount[c.category] = (catCount[c.category] || 0) + 1; });
         const topCat = Object.keys(catCount).reduce((a, b) => catCount[a] > catCount[b] ? a : b);
         document.getElementById('stat-top-category').textContent = topCat;
 
-        // 2. Пиковый день и 3. Отказы
         const classIds = classes.map(c => c.id);
         const { data: bookings } = await supabaseClient.from('ryadom').select('created_at, status').in('class_id', classIds);
         
         if (bookings && bookings.length > 0) {
-          const days = {0:'Воскресенье', 1:'Понедельник', 2:'Вторник', 3:'Среда', 4:'Четверг', 5:'Пятница', 6:'Суббота'};
+          const days = {0:'Вс', 1:'Пн', 2:'Вт', 3:'Ср', 4:'Чт', 5:'Пт', 6:'Сб'};
           const dayCount = {};
           let rejections = 0;
-
           bookings.forEach(b => {
             if (b.status === 'rejected') rejections++;
             const day = new Date(b.created_at).getDay();
             dayCount[day] = (dayCount[day] || 0) + 1;
           });
-
           const peakDay = Object.keys(dayCount).reduce((a, b) => dayCount[a] > dayCount[b] ? a : b);
-          document.getElementById('stat-peak-day').textContent = days[peakDay] || 'Нет данных';
+          document.getElementById('stat-peak-day').textContent = days[peakDay];
           document.getElementById('stat-rejections').textContent = rejections;
-        } else {
-          document.getElementById('stat-peak-day').textContent = 'Нет данных';
-          document.getElementById('stat-rejections').textContent = '0';
         }
-      } else {
-        document.getElementById('stat-top-category').textContent = 'Нет данных';
-        document.getElementById('stat-peak-day').textContent = 'Нет данных';
-        document.getElementById('stat-rejections').textContent = '0';
       }
+    };
+
+    window.loadDistrictPulse = async function() {
+      const { count: totalBookings } = await supabaseClient.from('ryadom').select('*', { count: 'exact', head: true });
+      const { data: classes } = await supabaseClient.from('classes').select('category');
+      
+      let topCat = 'Не определено';
+      if (classes && classes.length > 0) {
+        const catCount = {};
+        classes.forEach(c => { catCount[c.category] = (catCount[c.category] || 0) + 1; });
+        topCat = Object.keys(catCount).reduce((a, b) => catCount[a] > catCount[b] ? a : b);
+      }
+      document.getElementById('district-pulse').textContent = `Всего записей: ${totalBookings || 0}. Самое популярное направление: ${topCat}.`;
     };
 
     window.logoutUser = async function() {
@@ -714,16 +666,14 @@
 
       const fileExt = file.name.split('.').pop();
       const fileName = `${user.id}-${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
 
-      const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(filePath, file);
+      const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
 
       if (uploadError) {
         alert("Ошибка при загрузке фото: " + uploadError.message);
       } else {
-        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(filePath);
+        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
         selectedAvatarUrl = data.publicUrl;
-        
         document.querySelectorAll('.avatar-option').forEach(img => img.classList.remove('selected'));
         window.showToast('Фото загружено! Нажмите "Сохранить настройки".');
       }
@@ -735,14 +685,9 @@
 
       const name = document.getElementById('profile-name').value;
 
-      const { error } = await supabaseClient
-        .from('profiles')
-        .upsert({ 
-          id: user.id, 
-          email: user.email, 
-          name: name, 
-          avatar_url: selectedAvatarUrl 
-        });
+      const { error } = await supabaseClient.from('profiles').upsert({ 
+        id: user.id, email: user.email, name: name, avatar_url: selectedAvatarUrl 
+      });
 
       if (error) alert("Ошибка сохранения: " + error.message);
       else {
@@ -781,7 +726,7 @@
         class_title: document.getElementById('modal-class-title').textContent,
         child_name: name, child_age: age, parent_phone: phone,
         user_email: user ? user.email : 'guest',
-        status: 'success' // Успешная запись
+        status: 'active'
       }]);
 
       if (error) alert("Ошибка: " + error.message);
@@ -790,6 +735,7 @@
         window.showToast('Вы успешно записались!');
         window.renderGrid('catalog-grid', items); 
         window.renderGrid('featured', items.slice(0, 3));
+        window.loadDistrictPulse();
       }
     });
 
@@ -803,8 +749,7 @@
     document.getElementById('review-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submit-review-btn');
-      btn.disabled = true;
-      btn.textContent = 'Отправка...';
+      btn.disabled = true; btn.textContent = 'Отправка...';
 
       const rating = parseInt(document.getElementById('review-rating').value);
       const text = document.getElementById('review-text').value;
@@ -817,11 +762,8 @@
 
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
-        const fileExt = file.name.split('.').pop();
-        const fileName = `review-${Date.now()}.${fileExt}`;
-        
+        const fileName = `review-${Date.now()}.${file.name.split('.').pop()}`;
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        
         if (!uploadError) {
           const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
           reviewImgUrl = data.publicUrl;
@@ -832,17 +774,11 @@
       const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
 
       const { error } = await supabaseClient.from('reviews').insert([{ 
-        class_id: classId, 
-        class_title: classTitle,
-        parent_name: authorName,
-        avatar_url: authorAvatar,
-        rating: rating,
-        review_text: text,
-        review_image_url: reviewImgUrl
+        class_id: classId, class_title: classTitle, parent_name: authorName,
+        avatar_url: authorAvatar, rating: rating, review_text: text, review_image_url: reviewImgUrl
       }]);
 
-      btn.disabled = false;
-      btn.textContent = 'Отправить';
+      btn.disabled = false; btn.textContent = 'Отправить';
 
       if (error) alert("Ошибка: " + error.message);
       else {
@@ -855,14 +791,9 @@
 
     window.loadReviews = async function() {
       const { data } = await supabaseClient.from('reviews').select('*').order('created_at', { ascending: false });
-      
       document.getElementById('reviews-list').innerHTML = (data || []).map(r => {
         const avatarUrl = r.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${r.parent_name}`;
-        
-        const reviewPhotoHtml = r.review_image_url 
-          ? `<img src="${r.review_image_url}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-top:15px;" alt="Фото с занятия">` 
-          : '';
-
+        const reviewPhotoHtml = r.review_image_url ? `<img src="${r.review_image_url}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-top:15px;" alt="Фото с занятия">` : '';
         return `
         <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
           <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
@@ -870,10 +801,7 @@
           ${reviewPhotoHtml}
           <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px; margin-top:15px;">
             <img src="${avatarUrl}" style="width:50px; height:50px; border-radius:50%; background:#f0f0f0; object-fit: cover;" alt="Аватар">
-            <div>
-              <p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p>
-              <p style="font-size:11px; color:var(--muted); margin:0;">Занятие: ${r.class_title}</p>
-            </div>
+            <div><p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p><p style="font-size:11px; color:var(--muted); margin:0;">Занятие: ${r.class_title}</p></div>
           </div>
         </div>
         `;
@@ -885,7 +813,7 @@
       const container = document.getElementById('my-bookings-list');
       if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
       
-      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email).eq('status', 'success');
+      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
       
       if (error || !data || data.length === 0) {
         container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
@@ -894,18 +822,54 @@
       }
 
       document.getElementById('tab-bookings-count').textContent = data.length;
-      container.innerHTML = data.map(b => `
-        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+      container.innerHTML = data.map(b => {
+        let actionHtml = '';
+        let statusLabel = '';
+
+        if (b.status === 'active') {
+          statusLabel = `<span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Активна</span>`;
+          actionHtml = `
+            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
+            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить (Я на месте)</button>
+          `;
+        } else if (b.status === 'completed') {
+          statusLabel = `<span style="background:#e3f2e1; color:#3b7a35; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Завершено</span>`;
+          actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>`;
+        }
+
+        return `
+        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; ${b.status === 'cancelled' ? 'opacity:0.5;' : ''}">
           <div>
             <h3 style="margin:0 0 5px;">${b.class_title}</h3>
             <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
           </div>
           <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-            <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
-            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
+            ${statusLabel}
+            <div style="display:flex; gap:10px;">${actionHtml}</div>
           </div>
         </div>
-      `).join('');
+      `}).join('');
+    };
+
+    window.cancelBooking = async function(bookingId) {
+      if (!confirm("Вы уверены, что хотите отменить запись?")) return;
+      const { error } = await supabaseClient.from('ryadom').update({ status: 'cancelled' }).eq('id', bookingId);
+      if (error) alert("Ошибка отмены: " + error.message);
+      else {
+        window.showToast('Запись отменена');
+        window.loadMyBookings();
+        window.renderGrid('catalog-grid', items);
+      }
+    };
+
+    window.completeBooking = async function(bookingId, classId, classTitle) {
+      const { error } = await supabaseClient.from('ryadom').update({ status: 'completed' }).eq('id', bookingId);
+      if (error) alert("Ошибка: " + error.message);
+      else {
+        window.showToast('Занятие завершено! Оставьте отзыв.');
+        window.loadMyBookings();
+        setTimeout(() => openReviewModal(classId, classTitle), 1000);
+      }
     };
 
     window.switchCabinetTab = function(tab, el) {
@@ -914,24 +878,18 @@
       
       document.getElementById('cabinet-favs').style.display = 'none';
       document.getElementById('cabinet-bookings').style.display = 'none';
-      document.getElementById('cabinet-settings').style.display = 'none';
 
       if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
       if(tab === 'bookings') {
         document.getElementById('cabinet-bookings').style.display = 'block';
         window.loadMyBookings();
       }
-      if(tab === 'settings') {
-        document.getElementById('cabinet-settings').style.display = 'block';
-        window.loadProfileSettings();
-      }
     };
 
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      btn.textContent = 'Публикация...';
+      btn.disabled = true; btn.textContent = 'Публикация...';
 
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return alert('Войдите как студия!');
@@ -948,23 +906,14 @@
         const file = fileInput.files[0];
         if (file.size > 5 * 1024 * 1024) {
           alert('Файл слишком большой. Максимум 5 МБ.');
-          btn.disabled = false;
-          btn.textContent = 'Опубликовать занятие';
-          return;
+          btn.disabled = false; btn.textContent = 'Опубликовать занятие'; return;
         }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `class-${user.id}-${Date.now()}.${fileExt}`;
-        
+        const fileName = `class-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        
         if (uploadError) {
           alert("Ошибка при загрузке фото: " + uploadError.message);
-          btn.disabled = false;
-          btn.textContent = 'Опубликовать занятие';
-          return;
+          btn.disabled = false; btn.textContent = 'Опубликовать занятие'; return;
         }
-        
         const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
         imageUrl = data.publicUrl;
       }
@@ -976,12 +925,10 @@
         category: document.getElementById('new-category').value,
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
-        studio_id: user.id,
-        lat: lat, lng: lng, is_promo: isPromo, max_seats: maxSeats
+        studio_id: user.id, lat: lat, lng: lng, is_promo: isPromo, max_seats: maxSeats
       }]);
 
-      btn.disabled = false;
-      btn.textContent = 'Опубликовать занятие';
+      btn.disabled = false; btn.textContent = 'Опубликовать занятие';
 
       if (error) alert("Ошибка БД: " + error.message);
       else {
@@ -1002,44 +949,42 @@
         items = [...defaultItems, ...dbItems]; 
         window.renderGrid('featured', items.slice(0, 3));
         if(document.getElementById('page-catalog').classList.contains('active')) window.renderGrid('catalog-grid', items);
-        
         drawCityMap();
+        window.loadDistrictPulse();
       }
     };
 
-    // Отрисовка карты с метками
-    const drawCityMap = () => {
-      map.eachLayer((layer) => {
-        if(layer instanceof L.Circle || layer instanceof L.Marker) map.removeLayer(layer);
-      });
-
-      items.forEach(item => {
-        L.marker(item.coords).addTo(map).bindPopup(`<b>${item.title}</b><br>${item.category}`);
-      });
+    window.filterByDay = function(day) {
+      if(day === 'all') window.renderGrid('catalog-grid', items);
+      else window.showToast('Фильтр по времени в разработке');
     };
 
-    // КРУГ ВОКРУГ ПОЛЬЗОВАТЕЛЯ (Зона доступности)
+    const drawCityMap = () => {
+      map.eachLayer((layer) => { if(layer instanceof L.Circle || layer instanceof L.Marker) map.removeLayer(layer); });
+      items.forEach(item => { L.marker(item.coords).addTo(map).bindPopup(`<b>${item.title}</b><br>${item.category}`); });
+    };
+
     window.showUserRadius = function() {
+      // Принудительно показываем контейнер с картой, если он скрыт
+      document.getElementById('map-container').style.display = 'block';
+      
       if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
       
-      navigator.geolocation.getCurrentPosition(pos => {
-        const userCoords = [pos.coords.latitude, pos.coords.longitude];
-        
-        if (userLocationCircle) map.removeLayer(userLocationCircle);
-        
-        // Рисуем круг 15 минут пешком (примерно 1 км)
-        userLocationCircle = L.circle(userCoords, {
-          color: '#b17a91', 
-          fillColor: '#efd4dc', 
-          fillOpacity: 0.3, 
-          radius: 1000 
-        }).addTo(map);
-        
-        L.marker(userCoords).addTo(map).bindPopup('Вы здесь').openPopup();
-        map.flyTo(userCoords, 14);
-        
-        window.showToast('Зона доступности построена');
-      });
+      // Небольшая задержка, чтобы карта успела отрисоваться
+      setTimeout(() => {
+        map.invalidateSize(); 
+        navigator.geolocation.getCurrentPosition(pos => {
+          const userCoords = [pos.coords.latitude, pos.coords.longitude];
+          if (userLocationCircle) map.removeLayer(userLocationCircle);
+          
+          userLocationCircle = L.circle(userCoords, { color: '#b17a91', fillColor: '#efd4dc', fillOpacity: 0.3, radius: 1000 }).addTo(map);
+          L.marker(userCoords).addTo(map).bindPopup('Вы здесь').openPopup();
+          map.flyTo(userCoords, 14);
+          window.showToast('Зона 15-мин. доступности построена');
+        }, (err) => {
+          alert("Разрешите доступ к геолокации в браузере.");
+        });
+      }, 300);
     };
 
     document.addEventListener("DOMContentLoaded", () => {
