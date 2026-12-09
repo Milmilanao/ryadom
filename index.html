@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f8f5ef">
-  <title>Рядом — Разовые занятия для детей</title>
+  <title>Рядом — Умный город</title>
   
   <link rel="icon" href="logo.jpeg" type="image/jpeg">
   
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Библиотека для QR-кодов -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap');
@@ -64,7 +66,13 @@
     .heart{position:absolute;right:24px;top:24px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#fffcf2ef;font-size:23px;line-height:1;display:grid;place-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
     .heart[aria-pressed=true]{color:#a34e46;background:#f4cdc4}
     .card h3{margin:0 0 6px;font-size:20px}.card p{font-size:11px;margin-bottom:13px; flex-grow:1;}
-    .seats-info{font-size:11px; color:var(--terra); font-weight:600; margin-bottom:10px; display:block;}
+    
+    /* Умные статусы мест */
+    .seats-info{font-size:11px; font-weight:600; margin-bottom:10px; display:block; padding:4px 8px; border-radius:4px; width:fit-content;}
+    .seats-green { background: #e3f2e1; color: #3b7a35; }
+    .seats-yellow { background: #fff3cd; color: #856404; }
+    .seats-red { background: #f8d7da; color: #721c24; }
+
     .card-foot{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center; flex-wrap:wrap; gap:10px;}
     .card-foot strong{font-size:16px;}
     
@@ -93,6 +101,10 @@
     .cabinet-tab{padding:10px 0; font-size:14px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); white-space: nowrap;}
     .cabinet-tab.active{color:var(--terra); border-bottom-color:var(--terra);}
     
+    /* Стили для отзывов с фото */
+    .review-card { background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); }
+    .review-img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-top: 15px; }
+
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
@@ -154,7 +166,7 @@
 
       <section id="map-container" class="section">
         <div class="section-title">
-          <div><span class="eyebrow">Геопространственные данные</span><h2>Маршрут до студии</h2></div>
+          <div><span class="eyebrow">Геоаналитика района</span><h2>Зона покрытия сервиса (15 мин пешком)</h2></div>
           <button class="text-link" style="background:none; border:none;" onclick="document.getElementById('map-container').style.display='none'">Скрыть карту ✕</button>
         </div>
         <div id="map"></div>
@@ -252,6 +264,23 @@
       </div>
 
       <div id="business-panel" style="display: none; margin-bottom: 80px;">
+        
+        <!-- Аналитика для Умного города -->
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-bottom:30px;">
+          <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; text-align:center;">
+            <span style="font-size:24px; font-weight:800; color:var(--terra);" id="stat-classes">0</span>
+            <p style="font-size:12px; margin:5px 0 0; color:var(--muted);">Активных занятий</p>
+          </div>
+          <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; text-align:center;">
+            <span style="font-size:24px; font-weight:800; color:var(--terra);" id="stat-bookings">0</span>
+            <p style="font-size:12px; margin:5px 0 0; color:var(--muted);">Всего записей</p>
+          </div>
+          <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; text-align:center;">
+            <span style="font-size:24px; font-weight:800; color:var(--terra);">15 мин</span>
+            <p style="font-size:12px; margin:5px 0 0; color:var(--muted);">Средняя доступность</p>
+          </div>
+        </div>
+
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h2 style="margin: 0;">Мои занятия</h2>
           <button class="btn" onclick="document.getElementById('add-class-form').style.display='block'">+ Добавить занятие</button>
@@ -262,16 +291,25 @@
           <form id="new-class-form">
             <div class="form-group">
               <label>Название</label>
-              <input type="text" id="new-title" required placeholder="Например, Лепим животных">
+              <input type="text" id="new-title" required placeholder="Например, Робототехника">
             </div>
+            
+            <!-- ВЫБОР ИЛИ СОЗДАНИЕ КАТЕГОРИИ -->
             <div class="form-group">
-              <label>Категория</label>
-              <select id="new-category">
-                <option value="Глина">Глина</option>
-                <option value="Рисование">Рисование</option>
-                <option value="Наука">Наука</option>
-              </select>
+              <label>Категория (выберите из списка или впишите свою)</label>
+              <input type="text" id="new-category" list="categories-list" required placeholder="Начните вводить...">
+              <datalist id="categories-list">
+                <option value="Искусство">
+                <option value="Спорт">
+                <option value="Наука">
+                <option value="Танцы">
+                <option value="Музыка">
+                <option value="Театр">
+                <option value="Глина">
+                <option value="Рисование">
+              </datalist>
             </div>
+
             <div class="form-group">
               <label>Ссылка на фото (URL)</label>
               <input type="url" id="new-image" placeholder="https://... (или оставьте пустым)">
@@ -326,6 +364,7 @@
     </div>
   </footer>
 
+  <!-- Модалка записи -->
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
@@ -351,6 +390,7 @@
     </div>
   </div>
 
+  <!-- Модалка авторизации -->
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
@@ -385,6 +425,7 @@
     </div>
   </div>
 
+  <!-- Модалка отзыва (С ФОТО) -->
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
@@ -402,13 +443,28 @@
         </div>
         <div class="form-group">
           <label>Ваш отзыв</label>
-          <textarea id="review-text" required rows="4" placeholder="Поделитесь впечатлениями..."></textarea>
+          <textarea id="review-text" required rows="3" placeholder="Поделитесь впечатлениями..."></textarea>
+        </div>
+        <!-- Поле для фото к отзыву -->
+        <div class="form-group">
+          <label>Прикрепить фото (необязательно)</label>
+          <input type="file" id="review-photo" accept="image/*" style="border: none; padding: 0;">
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);" onclick="closeModal('review-modal')">Отмена</button>
           <button type="submit" class="btn" id="submit-review-btn">Отправить</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Модалка с QR-кодом -->
+  <div class="modal-overlay" id="qr-modal">
+    <div class="modal" style="text-align:center;">
+      <h2>Электронный пропуск</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:20px;">Покажите этот QR-код администратору студии при входе.</p>
+      <div id="qrcode" style="display:flex; justify-content:center; margin-bottom:20px;"></div>
+      <button class="btn" onclick="closeModal('qr-modal')" style="width:100%;">Закрыть</button>
     </div>
   </div>
 
@@ -458,7 +514,15 @@
         const bookedCount = (allBookings && !error) ? allBookings.filter(b => b.class_id === a.id).length : 0;
         const maxSeats = a.max_seats || 10; 
         const seatsLeft = maxSeats - bookedCount;
-        const isFull = seatsLeft <= 0;
+        
+        let statusHtml = '';
+        if (seatsLeft <= 0) {
+          statusHtml = `<span class="seats-info seats-red">Мест нет</span>`;
+        } else if (seatsLeft <= 2) {
+          statusHtml = `<span class="seats-info seats-yellow">Осталось мест: ${seatsLeft}</span>`;
+        } else {
+          statusHtml = `<span class="seats-info seats-green">Свободно мест: ${seatsLeft}</span>`;
+        }
 
         const imgUrl = (a.image && (a.image.startsWith('http') || a.image.includes('.jpg') || a.image.includes('.png') || a.image.includes('.jpeg'))) 
           ? a.image : 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
@@ -473,12 +537,12 @@
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
           <p>${a.category} · Разовое посещение</p>
-          <span class="seats-info">${isFull ? 'Мест нет' : 'Свободно мест: ' + seatsLeft}</span>
+          ${statusHtml}
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
             <div style="display:flex; gap:10px;">
               <a href="#" onclick="buildRouteToStudio(${a.coords[0]}, ${a.coords[1]}, '${a.title}'); return false;" style="color:var(--muted); font-size:11px;">Маршрут</a>
-              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="tryBook('${a.id}', '${a.title}')" ${isFull ? 'disabled' : ''}>Записаться</button>
+              <button class="btn" style="padding:8px 12px; font-size:11px;" onclick="tryBook('${a.id}', '${a.title}')" ${seatsLeft <= 0 ? 'disabled' : ''}>Записаться</button>
             </div>
           </div>
         </article>
@@ -561,11 +625,24 @@
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
           window.loadMyBusinessClasses();
+          window.loadBusinessStats(user.id);
         }
       } else {
         logoutBtn.style.display = 'none';
         userNameSpan.textContent = 'Мой выбор';
         currentUserProfile = null;
+      }
+    };
+
+    window.loadBusinessStats = async function(studioId) {
+      const { count: classCount } = await supabaseClient.from('classes').select('*', { count: 'exact', head: true }).eq('studio_id', studioId);
+      document.getElementById('stat-classes').textContent = classCount || 0;
+      
+      const { data: classes } = await supabaseClient.from('classes').select('id').eq('studio_id', studioId);
+      if (classes && classes.length > 0) {
+        const classIds = classes.map(c => c.id);
+        const { count: bookingCount } = await supabaseClient.from('ryadom').select('*', { count: 'exact', head: true }).in('class_id', classIds);
+        document.getElementById('stat-bookings').textContent = bookingCount || 0;
       }
     };
 
@@ -711,6 +788,23 @@
       const classId = document.getElementById('review-modal').dataset.classId;
       const classTitle = document.getElementById('review-modal').dataset.classTitle;
       const { data: { user } } = await supabaseClient.auth.getUser();
+      
+      const fileInput = document.getElementById('review-photo');
+      let reviewImgUrl = '';
+
+      // Загрузка фото для отзыва
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `review-${Date.now()}.${fileExt}`;
+        
+        const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
+        
+        if (!uploadError) {
+          const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
+          reviewImgUrl = data.publicUrl;
+        }
+      }
 
       const authorName = currentUserProfile?.name || (user ? user.email.split('@')[0] : 'Аноним');
       const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
@@ -721,7 +815,8 @@
         parent_name: authorName,
         avatar_url: authorAvatar,
         rating: rating,
-        review_text: text
+        review_text: text,
+        review_image_url: reviewImgUrl // Сохраняем ссылку на фото
       }]);
 
       btn.disabled = false;
@@ -741,13 +836,18 @@
       
       document.getElementById('reviews-list').innerHTML = (data || []).map(r => {
         const avatarUrl = r.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${r.parent_name}`;
+        
+        // Если есть фото к отзыву, выводим его
+        const reviewPhotoHtml = r.review_image_url 
+          ? `<img src="${r.review_image_url}" class="review-img" alt="Фото с занятия">` 
+          : '';
 
         return `
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line);">
+        <div class="review-card">
           <div style="color:#e6b800; font-size:18px; margin-bottom:15px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
           <p style="font-style:italic; font-size:14px; margin-bottom:20px;">«${r.review_text}»</p>
-          
-          <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px;">
+          ${reviewPhotoHtml}
+          <div style="display:flex; align-items:center; gap:15px; border-top:1px solid var(--line); padding-top:15px; margin-top:15px;">
             <img src="${avatarUrl}" style="width:50px; height:50px; border-radius:50%; background:#f0f0f0; object-fit: cover;" alt="Аватар">
             <div>
               <p style="font-weight:600; font-size:14px; margin:0;">${r.parent_name || 'Аноним'}</p>
@@ -781,10 +881,23 @@
           </div>
           <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
             <span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Записан</span>
-            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
+            <div style="display:flex; gap:10px;">
+              <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="showQR('${b.class_title.replace(/'/g, "\\'")} ${b.child_name}')">Показать QR</button>
+              <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>
+            </div>
           </div>
         </div>
       `).join('');
+    };
+
+    window.showQR = function(text) {
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: text, width: 200, height: 200,
+        colorDark : "#49363e", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
+      });
+      document.getElementById('qr-modal').style.display = 'flex';
     };
 
     window.switchCabinetTab = function(tab, el) {
@@ -806,7 +919,6 @@
       }
     };
 
-    // --- БИЗНЕС: ДОБАВЛЕНИЕ ЗАНЯТИЙ С ФОТО ---
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type="submit"]');
@@ -814,12 +926,7 @@
       btn.textContent = 'Публикация...';
 
       const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) {
-        alert('Войдите как студия!');
-        btn.disabled = false;
-        btn.textContent = 'Опубликовать занятие';
-        return;
-      }
+      if (!user) return alert('Войдите как студия!');
       
       const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
       const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
@@ -874,6 +981,7 @@
         document.getElementById('new-class-form').reset();
         document.getElementById('add-class-form').style.display = 'none';
         window.loadClassesFromDB();
+        window.loadBusinessStats(user.id);
       }
     });
 
@@ -887,20 +995,39 @@
         items = [...defaultItems, ...dbItems]; 
         window.renderGrid('featured', items.slice(0, 3));
         if(document.getElementById('page-catalog').classList.contains('active')) window.renderGrid('catalog-grid', items);
+        
+        drawCityMap();
       }
+    };
+
+    const drawCityMap = () => {
+      map.eachLayer((layer) => {
+        if(layer instanceof L.Circle || layer instanceof L.Marker) map.removeLayer(layer);
+      });
+
+      items.forEach(item => {
+        L.marker(item.coords).addTo(map).bindPopup(`<b>${item.title}</b><br>${item.category}`);
+        L.circle(item.coords, {
+          color: '#a3637d', fillColor: '#a3637d', fillOpacity: 0.1, radius: 800 
+        }).addTo(map);
+      });
     };
 
     document.addEventListener("DOMContentLoaded", () => {
       map = L.map('map').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      
       businessMap = L.map('business-map-picker').setView([55.550, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
+      
       businessMap.on('click', function(e) {
         if (businessMarker) businessMap.removeLayer(businessMarker);
         businessMarker = L.marker(e.latlng).addTo(businessMap);
       });
+
       window.loadClassesFromDB();
       window.checkAuthStatus();
+      drawCityMap();
     });
 
     window.buildRouteToStudio = function(lat, lng, name) {
@@ -957,6 +1084,7 @@
         document.getElementById('business-auth-warning').style.display = 'none';
         document.getElementById('business-panel').style.display = 'block';
         window.loadMyBusinessClasses();
+        window.loadBusinessStats(user.id);
       }
     };
 
