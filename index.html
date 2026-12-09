@@ -54,11 +54,10 @@
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
     
-    /* Фильтры */
-    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
-    .filter-btn { padding: 10px 20px; border-radius: 30px; border: 1px solid var(--line); background: #fff; font-size: 13px; cursor: pointer; transition: all 0.2s;}
-    .filter-btn.active { background: var(--terra); color: #fff; border-color: var(--terra); }
-
+    /* Фильтры в каталоге */
+    .catalog-filters { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); }
+    .catalog-filters select { padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; min-width: 150px; background: var(--bg); }
+    
     /* Карта в каталоге */
     #catalog-map { height: 300px; width: 100%; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--line); z-index: 1; }
 
@@ -174,11 +173,27 @@
       <div id="catalog-map"></div>
 
       <!-- Фильтры -->
-      <div class="filter-bar">
-        <button class="filter-btn" onclick="filterByTime('hour', this)">Через час</button>
-        <button class="filter-btn active" onclick="filterByTime('today', this)">Сегодня</button>
-        <button class="filter-btn" onclick="filterByTime('tomorrow', this)">Завтра</button>
-        <button class="filter-btn" onclick="filterByTime('all', this)">Все занятия</button>
+      <div class="catalog-filters">
+        <select id="filter-interest" onchange="applyFilters()">
+          <option value="all">Все интересы</option>
+          <option value="Глина">Глина</option>
+          <option value="Рисование">Рисование</option>
+          <option value="Наука">Наука</option>
+          <option value="Танцы">Танцы</option>
+          <option value="Музыка">Музыка</option>
+        </select>
+        
+        <select id="filter-time" onchange="applyFilters()">
+          <option value="all">Любое время</option>
+          <option value="hour">Через час</option>
+          <option value="today">Сегодня</option>
+          <option value="tomorrow">Завтра</option>
+        </select>
+
+        <select id="filter-distance" onchange="applyFilters()">
+          <option value="all">Любое расстояние</option>
+          <option value="near">В 15 минутах (пешком)</option>
+        </select>
       </div>
 
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
@@ -240,7 +255,7 @@
                 <tr style="border-bottom: 2px solid var(--line); text-align:left;">
                   <th style="padding:10px;">Занятие</th>
                   <th style="padding:10px;">Ребенок</th>
-                  <th style="padding:10px;">Дата и время занятия</th>
+                  <th style="padding:10px;">Дата и время</th>
                   <th style="padding:10px;">Когда записались</th>
                   <th style="padding:10px;">Статус</th>
                 </tr>
@@ -254,11 +269,12 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h2 style="margin: 0;">Мои занятия</h2>
-          <button class="btn" onclick="document.getElementById('add-class-form').style.display='block'">+ Добавить занятие</button>
+          <button class="btn" onclick="openClassForm()">+ Добавить занятие</button>
         </div>
 
         <div id="add-class-form" style="display: none; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 30px;">
-          <h3>Новое занятие</h3>
+          <h3 id="form-title">Новое занятие</h3>
+          <input type="hidden" id="edit-class-id" value="">
           
           <form id="new-class-form">
             <div class="form-group">
@@ -274,16 +290,16 @@
               </datalist>
             </div>
 
-            <!-- Календарь и время -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-              <div class="form-group">
-                <label>Дата занятия</label>
-                <input type="date" id="new-date" required>
+            <!-- Календарь (добавление нескольких дат) -->
+            <div class="form-group">
+              <label>Даты проведения</label>
+              <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <input type="date" id="new-date" style="flex:1;">
+                <input type="time" id="new-time" style="flex:1;">
+                <button type="button" class="btn" style="padding:10px 15px;" onclick="addDateToList()">+</button>
               </div>
-              <div class="form-group">
-                <label>Время</label>
-                <input type="time" id="new-time" required>
-              </div>
+              <div id="dates-list" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+              <input type="hidden" id="dates-hidden" required>
             </div>
 
             <div class="form-group">
@@ -322,7 +338,10 @@
               <div id="business-map-picker"></div>
             </div>
 
-            <button type="submit" class="btn" style="width: 100%;">Опубликовать занятие</button>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-class-form').style.display='none'">Отмена</button>
+              <button type="submit" class="btn" id="submit-class-btn">Опубликовать</button>
+            </div>
           </form>
         </div>
 
@@ -427,15 +446,15 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Данные с реальными датами для фильтров
+    // РЕАЛЬНЫЕ КООРДИНАТЫ ЖИЛЫХ КВАРТАЛОВ БУТОВО
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], max_seats: 5, dates: '10 дек, 11:00', start_datetime: '2026-12-10T11:00:00', address: 'ул. Феодосийская, 7к6', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: '10 дек, 14:00', start_datetime: '2026-12-10T14:00:00', address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.568, 37.540], max_seats: 6, dates: '11 дек, 17:00', start_datetime: '2026-12-11T17:00:00', address: 'ул. Старокачаловская, 5', desc: 'Изучаем язык.'},
-      {id:'sb2', title:'Шахматы', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.535], max_seats: 10, dates: '12 дек, 16:00', start_datetime: '2026-12-12T16:00:00', address: 'ул. Грина, 11', desc: 'Изучаем фигуры.'},
-      {id:'sb3', title:'Творческая мастерская', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: '13 дек, 12:00', start_datetime: '2026-12-13T12:00:00', address: 'ул. Куликовская, 6', desc: 'Рисование.'},
-      {id:'sb4', title:'Ритмика', category:'Танцы', image:'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=600&q=80', price:600, coords: [55.565, 37.530], max_seats: 12, dates: '11 дек, 18:00', start_datetime: '2026-12-11T18:00:00', address: 'ул. Знаменские Садки, 1', desc: 'Танцы.'},
-      {id:'sb5', title:'Робототехника', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1400, coords: [55.575, 37.538], max_seats: 5, dates: '12 дек, 17:00', start_datetime: '2026-12-12T17:00:00', address: 'ул. Бульвар Дмитрия Донского, 9', desc: 'Роботы.'}
+      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], max_seats: 5, dates: ['10 дек, 11:00'], address: 'ул. Феодосийская, 7к6', desc: 'Слепим чашку.'},
+      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['10 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.568, 37.540], max_seats: 6, dates: ['11 дек, 17:00'], address: 'ул. Старокачаловская, 5', desc: 'Изучаем язык.'},
+      {id:'sb2', title:'Шахматы', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.535], max_seats: 10, dates: ['12 дек, 16:00'], address: 'ул. Грина, 11', desc: 'Изучаем фигуры.'},
+      {id:'sb3', title:'Творческая мастерская', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['13 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'},
+      {id:'sb4', title:'Ритмика', category:'Танцы', image:'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=600&q=80', price:600, coords: [55.565, 37.530], max_seats: 12, dates: ['11 дек, 18:00'], address: 'ул. Знаменские Садки, 1', desc: 'Танцы.'},
+      {id:'sb5', title:'Робототехника', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1400, coords: [55.575, 37.538], max_seats: 5, dates: ['12 дек, 17:00'], address: 'ул. Бульвар Дмитрия Донского, 9', desc: 'Роботы.'}
     ];
 
     let items = [...defaultItems];
@@ -444,7 +463,7 @@
     let map, businessMap, businessMarker, catalogMap;
     let currentUserProfile = null;
     let currentCancelBookingId = null;
-    let currentFilter = 'all';
+    let currentDatesArray = []; // Массив для нескольких дат
 
     // Инициализация карты каталога
     function initCatalogMap() {
@@ -470,7 +489,7 @@
 
       if(tabId === 'catalog') {
         if (!catalogMap) setTimeout(initCatalogMap, 100);
-        window.applyTimeFilter(currentFilter);
+        window.applyFilters();
       }
       if(tabId === 'saved') {
         window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
@@ -480,29 +499,22 @@
       window.scrollTo(0, 0);
     };
 
-    window.filterByTime = function(type, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentFilter = type;
-      window.applyTimeFilter(type);
-    };
-
-    window.applyTimeFilter = function(type) {
-      const now = new Date('2026-12-09T12:00:00'); // Фиксированная дата для теста
+    // ФИЛЬТРЫ
+    window.applyFilters = function() {
+      const interest = document.getElementById('filter-interest').value;
+      const time = document.getElementById('filter-time').value;
+      
       let filtered = items.filter(i => {
-        if (type === 'all') return true;
-        const itemDate = new Date(i.start_datetime);
-        if (type === 'today') return itemDate.toDateString() === now.toDateString();
-        if (type === 'tomorrow') {
-          const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
-          return itemDate.toDateString() === tomorrow.toDateString();
-        }
-        if (type === 'hour') {
-           // Условно, если до начала меньше 24 часов
-           return itemDate > now;
-        }
-        return true;
+        let matchInt = (interest === 'all' || i.category === interest);
+        let matchTime = true;
+        
+        // Логика времени (упрощенная для демонстрации)
+        if (time === 'today') matchTime = i.dates[0].includes('дек'); // Заглушка
+        if (time === 'tomorrow') matchTime = i.dates[0].includes('11'); // Заглушка
+
+        return matchInt && matchTime;
       });
+      
       window.renderGrid('catalog-grid', filtered);
     };
 
@@ -536,6 +548,7 @@
       }
 
       const imgUrl = (item.image && item.image.startsWith('http')) ? item.image : item.image;
+      const datesStr = Array.isArray(item.dates) ? item.dates.join(' | ') : item.dates;
       
       document.getElementById('activity-content').innerHTML = `
         <div style="padding: 20px 0;">
@@ -555,7 +568,7 @@
               <h1>${item.title}</h1>
               
               <div class="activity-meta">
-                <span>🕒 <b>Даты:</b> ${item.dates || 'Уточняется'}</span>
+                <span>🕒 <b>Даты:</b> ${datesStr || 'Уточняется'}</span>
                 <span>📍 <b>Адрес:</b> ${item.address || 'Уточняется'}</span>
               </div>
 
@@ -583,6 +596,7 @@
         else statusHtml = `<span class="seats-info seats-green">Свободно: ${seatsLeft}</span>`;
 
         const imgUrl = a.image || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+        const datesStr = Array.isArray(a.dates) ? a.dates[0] : a.dates;
         
         return `
         <article class="card" onclick="openActivityPage('${a.id}')">
@@ -592,7 +606,7 @@
           </div>
           <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
-          <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${a.dates} · ${a.address}</p>
+          <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${datesStr} · ${a.address}</p>
           ${statusHtml}
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
@@ -736,7 +750,7 @@
           <tr style="border-bottom: 1px solid var(--line);">
             <td style="padding:10px;">${classInfo ? classInfo.title : b.class_title}</td>
             <td style="padding:10px;">${b.child_name} (${b.child_age})</td>
-            <td style="padding:10px;">${b.class_date || 'Уточняется'}</td>
+            <td style="padding:10px;">${b.booking_date || 'Уточняется'}</td>
             <td style="padding:10px;">${classDate}</td>
             <td style="padding:10px;">
               <span style="background: ${b.status === 'active' ? '#e3f2e1' : (b.status === 'cancelled' ? '#f8d7da' : '#eee2e7')}; padding:4px 8px; border-radius:4px; font-size:11px;">
@@ -903,16 +917,76 @@
       }
     };
 
+    // ФУНКЦИИ ДЛЯ РАБОТЫ С ДАТАМИ (МАССИВ)
+    window.addDateToList = function() {
+      const dateVal = document.getElementById('new-date').value;
+      const timeVal = document.getElementById('new-time').value;
+      if (!dateVal || !timeVal) return alert("Выберите дату и время");
+      
+      const formatted = `${dateVal} ${timeVal}`;
+      currentDatesArray.push(formatted);
+      
+      const container = document.getElementById('dates-list');
+      container.innerHTML = currentDatesArray.map((d, i) => `
+        <span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">
+          ${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span>
+        </span>
+      `).join('');
+      
+      document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
+      document.getElementById('new-date').value = '';
+    };
+
+    window.removeDate = function(index) {
+      currentDatesArray.splice(index, 1);
+      window.addDateToList(); // Обновляем визуал
+    };
+
+    window.openClassForm = function() {
+      document.getElementById('form-title').textContent = 'Новое занятие';
+      document.getElementById('edit-class-id').value = '';
+      document.getElementById('new-class-form').reset();
+      currentDatesArray = [];
+      document.getElementById('dates-list').innerHTML = '';
+      document.getElementById('dates-hidden').value = '';
+      document.getElementById('add-class-form').style.display = 'block';
+    };
+
+    window.editClass = function(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      
+      document.getElementById('form-title').textContent = 'Редактировать занятие';
+      document.getElementById('edit-class-id').value = id;
+      document.getElementById('new-title').value = item.title;
+      document.getElementById('new-category').value = item.category;
+      document.getElementById('new-address').value = item.address;
+      document.getElementById('new-desc').value = item.desc;
+      document.getElementById('new-price').value = item.price;
+      document.getElementById('new-max-seats').value = item.max_seats;
+      
+      currentDatesArray = Array.isArray(item.dates) ? item.dates : [item.dates];
+      document.getElementById('dates-list').innerHTML = currentDatesArray.map((d, i) => `
+        <span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">
+          ${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span>
+        </span>
+      `).join('');
+      document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
+      
+      document.getElementById('add-class-form').style.display = 'block';
+    };
+
     document.getElementById('new-class-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = e.target.querySelector('button[type="submit"]');
-      btn.disabled = true; btn.textContent = 'Публикация...';
+      const btn = document.getElementById('submit-class-btn');
+      btn.disabled = true; btn.textContent = 'Сохранение...';
 
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return alert('Войдите как студия!');
       
+      const editId = document.getElementById('edit-class-id').value;
       const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
-      const lng = businessMarker ? businessMarker.getLatLng().lng : 37.545;
+      const lng = businessMarker ? businessMarker.getLng().lng : 37.545;
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
       
       let imageUrl = document.getElementById('new-image').value;
@@ -924,7 +998,7 @@
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
         if (uploadError) {
           alert("Ошибка при загрузке фото: " + uploadError.message);
-          btn.disabled = false; btn.textContent = 'Опубликовать занятие'; return;
+          btn.disabled = false; btn.textContent = 'Опубликовать'; return;
         }
         const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
         imageUrl = data.publicUrl;
@@ -932,27 +1006,34 @@
 
       if (!imageUrl) imageUrl = 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
 
-      const dateVal = document.getElementById('new-date').value;
-      const timeVal = document.getElementById('new-time').value;
-      const startDateTime = new Date(`${dateVal}T${timeVal}`).toISOString();
-
-      const { error } = await supabaseClient.from('classes').insert([{
+      const payload = {
         title: document.getElementById('new-title').value,
         category: document.getElementById('new-category').value,
-        class_dates: `${dateVal} ${timeVal}`,
-        start_time: startDateTime,
+        dates_array: currentDatesArray,
+        class_dates: currentDatesArray[0] || 'Уточняется',
         address: document.getElementById('new-address').value,
         description: document.getElementById('new-desc').value,
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
         studio_id: user.id, lat: lat, lng: lng, max_seats: maxSeats
-      }]);
+      };
 
-      btn.disabled = false; btn.textContent = 'Опубликовать занятие';
+      let error;
+      if (editId) {
+        // Обновление
+        const res = await supabaseClient.from('classes').update(payload).eq('id', editId);
+        error = res.error;
+      } else {
+        // Создание
+        const res = await supabaseClient.from('classes').insert([payload]);
+        error = res.error;
+      }
+
+      btn.disabled = false; btn.textContent = 'Сохранить';
 
       if (error) alert("Ошибка БД: " + error.message);
       else {
-        window.showToast('Занятие опубликовано!');
+        window.showToast('Занятие сохранено!');
         document.getElementById('new-class-form').reset();
         document.getElementById('add-class-form').style.display = 'none';
         window.loadClassesFromDB();
@@ -965,11 +1046,11 @@
         const dbItems = data.map(c => ({
           id: c.id, title: c.title, category: c.category, image: c.image_url, 
           price: c.price, coords: [c.lat || 55.566, c.lng || 37.545], max_seats: c.max_seats || 10,
-          dates: c.class_dates, address: c.address, desc: c.description, start_datetime: c.start_time
+          dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description
         }));
         items = [...defaultItems, ...dbItems]; 
         window.renderGrid('featured', items.slice(0, 3));
-        if(document.getElementById('page-catalog').classList.contains('active')) window.applyTimeFilter(currentFilter);
+        if(document.getElementById('page-catalog').classList.contains('active')) window.applyFilters();
       }
     };
 
@@ -1018,8 +1099,12 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
       const { data } = await supabaseClient.from('classes').select('*').eq('studio_id', user.id);
       document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
-        <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between;">
-          <b>${c.title}</b> <span>${c.price} ₽</span>
+        <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <b>${c.title}</b> 
+          <div>
+            <span>${c.price} ₽</span>
+            <button class="text-link" style="margin-left:15px; font-size:11px; border:none;" onclick="editClass('${c.id}')">Редактировать</button>
+          </div>
         </div>
       `).join('') || '<p>У вас пока нет занятий.</p>';
     };
