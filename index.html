@@ -84,7 +84,7 @@
     
     #map-container{display:none;padding:40px 0;margin-top:20px;}
     #map { height: 400px; width: 100%; border-radius: 8px; z-index: 1; border: 1px solid var(--line);}
-    #business-map-picker { height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
+    #business-map-picker { height: 200px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
     
     .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
     .avatar-option { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; object-fit: cover;}
@@ -135,13 +135,7 @@
   <main>
     
     <div id="page-home" class="page-content active">
-      <!-- Пульс района -->
-      <div style="background: #fff; padding: 15px 20px; border-radius: 8px; margin-top:20px; display: flex; align-items: center; gap: 10px; font-size: 13px; border: 1px solid var(--line);">
-        <span style="display:inline-block; width:10px; height:10px; background:#3b7a35; border-radius:50%;"></span>
-        <b>Пульс района:</b> <span id="district-pulse">Загрузка данных...</span>
-      </div>
-
-      <section class="hero" style="padding-top:40px;">
+      <section class="hero">
         <div class="hero-copy">
           <span class="eyebrow">Для детей 5–12 лет и их родителей</span>
           <h1>На занятие<br><em>пешком.</em></h1>
@@ -163,7 +157,6 @@
         <div class="card-grid" id="featured"></div>
       </section>
 
-      <!-- Карта с зоной доступности -->
       <section id="map-container" class="section" style="padding-top:0;">
         <div class="section-title">
           <div><span class="eyebrow">Геоаналитика города</span><h2>Зона доступности</h2></div>
@@ -179,14 +172,6 @@
         <span class="eyebrow">Все занятия</span>
         <h1>Каталог разовых занятий</h1>
       </div>
-      
-      <!-- Умный фильтр -->
-      <div style="display:flex; gap:10px; margin-bottom:30px; flex-wrap:wrap;">
-        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('today')">Свободно сегодня</button>
-        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('tomorrow')">Свободно завтра</button>
-        <button class="btn" style="background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 15px; font-size:12px;" onclick="filterByDay('all')">Все занятия</button>
-      </div>
-
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
@@ -227,7 +212,7 @@
         <h1>Мой выбор</h1>
       </div>
       
-      <!-- Поменяли местами Мои записи и Избранное -->
+      <!-- Мои записи теперь первые -->
       <div class="cabinet-tabs">
         <div class="cabinet-tab active" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
         <div class="cabinet-tab" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
@@ -254,29 +239,6 @@
 
       <div id="business-panel" style="display: none; margin-bottom: 80px;">
         
-        <!-- АНАЛИТИКА ДЛЯ БИЗНЕСА (Карта спроса и Поведение) -->
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); margin-bottom:30px;">
-          <h3 style="margin-bottom:20px;">📊 Аналитика и поведение клиентов</h3>
-          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:20px;">
-            <div style="background:var(--bg); padding:15px; border-radius:8px;">
-              <p style="font-size:11px; color:var(--muted); margin:0;">Пиковый день</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-peak-day">...</p>
-            </div>
-            <div style="background:var(--bg); padding:15px; border-radius:8px;">
-              <p style="font-size:11px; color:var(--muted); margin:0;">Топ направление</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-top-category">...</p>
-            </div>
-            <div style="background:var(--bg); padding:15px; border-radius:8px;">
-              <p style="font-size:11px; color:var(--muted); margin:0;">Отказы (нет мест)</p>
-              <p style="font-size:18px; font-weight:800; color:var(--terra); margin:5px 0 0;" id="stat-rejections">...</p>
-            </div>
-            <div style="background:var(--bg); padding:15px; border-radius:8px;">
-              <p style="font-size:11px; color:var(--muted); margin:0;">Спрос по районам</p>
-              <p style="font-size:14px; font-weight:800; color:var(--terra); margin:5px 0 0;">Бутово: Высокий</p>
-            </div>
-          </div>
-        </div>
-
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h2 style="margin: 0;">Мои занятия</h2>
           <button class="btn" onclick="document.getElementById('add-class-form').style.display='block'">+ Добавить занятие</button>
@@ -284,26 +246,58 @@
 
         <div id="add-class-form" style="display: none; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 30px;">
           <h3>Новое занятие</h3>
+          
+          <!-- ПЛАТНАЯ УСЛУГА АНАЛИТИКИ -->
+          <div style="background:var(--sage); padding:15px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <b style="font-size:13px; display:block;">Премиум-аналитика</b>
+              <span style="font-size:11px; color:var(--muted);">Узнайте лучший день и время для занятия в вашем районе</span>
+            </div>
+            <button type="button" class="btn" style="padding:8px 15px; font-size:11px;" onclick="analyzeBestTime()">Узнать (50 ₽)</button>
+          </div>
+          <div id="analytics-result" style="display:none; background:#fff3cd; padding:10px; border-radius:6px; font-size:13px; margin-bottom:20px; color:#856404;"></div>
+
           <form id="new-class-form">
             <div class="form-group">
               <label>Название</label>
               <input type="text" id="new-title" required placeholder="Например, Робототехника">
             </div>
+            
             <div class="form-group">
-              <label>Категория (выберите или впишите свою)</label>
+              <label>Категория</label>
               <input type="text" id="new-category" list="categories-list" required placeholder="Начните вводить...">
               <datalist id="categories-list">
                 <option value="Искусство"><option value="Спорт"><option value="Наука"><option value="Танцы"><option value="Музыка"><option value="Театр"><option value="Глина"><option value="Рисование">
               </datalist>
             </div>
+
+            <!-- НОВЫЕ ПОЛЯ: ВРЕМЯ И АДРЕС -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+              <div class="form-group">
+                <label>День и время</label>
+                <input type="text" id="new-time" required placeholder="Например, Сб, 11:00">
+              </div>
+              <div class="form-group">
+                <label>Адрес (текстом)</label>
+                <input type="text" id="new-address" required placeholder="ул. Ленина, д. 5">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Краткое описание</label>
+              <textarea id="new-desc" required rows="2" placeholder="Что будет на занятии?"></textarea>
+            </div>
+
             <div class="form-group">
               <label>Ссылка на фото (URL)</label>
-              <input type="url" id="new-image" placeholder="https://... (или оставьте пустым)">
+              <input type="url" id="new-image" placeholder="https://...">
             </div>
+            
             <div class="form-group">
               <label>Или загрузите фото с устройства</label>
               <input type="file" id="new-class-photo" accept="image/*" style="border: none; padding: 0;">
             </div>
+
             <div class="form-group">
               <label>Цена (₽)</label>
               <input type="number" id="new-price" required placeholder="1000" oninput="calcCommission()">
@@ -318,14 +312,15 @@
             <div class="form-group">
               <label>Выберите точку на карте</label>
               <div id="business-map-picker"></div>
-              <p style="font-size:11px; color:var(--muted); margin-top:5px;">Кликните по карте, чтобы выбрать адрес студии</p>
             </div>
+            
             <div style="background: var(--sage); padding: 15px; border-radius: 8px; margin: 20px 0;">
               <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
                 <input type="checkbox" id="buy-promo" style="width: auto;"> 
                 <span>Купить рекламное продвижение «Рекомендуем» (+500 ₽)</span>
               </label>
             </div>
+
             <button type="submit" class="btn" style="width: 100%;">Опубликовать занятие</button>
           </form>
         </div>
@@ -410,17 +405,17 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], promo: true, max_seats: 5},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], promo: false, max_seats: 8},
-      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', price:950, coords: [55.538, 37.545], promo: true, max_seats: 10},
-      {id:'dance', title:'Современные танцы', category:'Танцы', image:'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=600&q=80', price:700, coords: [55.560, 37.550], promo: false, max_seats: 15},
-      {id:'music', title:'Игра на гитаре', category:'Музыка', image:'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80', price:1000, coords: [55.570, 37.520], promo: true, max_seats: 6},
-      {id:'theatre', title:'Театральная студия', category:'Театр', image:'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.530, 37.560], promo: false, max_seats: 12},
-      {id:'robotics', title:'Робототехника', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1500, coords: [55.550, 37.510], promo: true, max_seats: 8},
-      {id:'art2', title:'Акварель для начинающих', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:850, coords: [55.580, 37.540], promo: false, max_seats: 10},
-      {id:'sport', title:'ОФП для детей', category:'Спорт', image:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80', price:600, coords: [55.545, 37.570], promo: false, max_seats: 20},
-      {id:'chess', title:'Шахматный клуб', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.535, 37.520], promo: false, max_seats: 12},
-      {id:'vocal', title:'Вокал', category:'Музыка', image:'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=600&q=80', price:1100, coords: [55.575, 37.560], promo: true, max_seats: 5}
+      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], promo: true, max_seats: 5, time: 'Сб, 11:00', address: 'ул. Феодосийская, 7к6', desc: 'Слепим чашку и украсим её.'},
+      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], promo: false, max_seats: 8, time: 'Вс, 14:00', address: 'ул. Адмирала Лазарева, 63', desc: 'Создадим картину акрилом.'},
+      {id:'science', title:'Опыты в лаборатории', category:'Наука', image:'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80', price:950, coords: [55.538, 37.545], promo: true, max_seats: 10, time: 'Сб, 13:00', address: 'ул. Изюмская, 39 к2', desc: 'Проведем химические опыты.'},
+      {id:'dance', title:'Современные танцы', category:'Танцы', image:'https://images.unsplash.com/photo-1547153760-18fc86324498?auto=format&fit=crop&w=600&q=80', price:700, coords: [55.560, 37.550], promo: false, max_seats: 15, time: 'Пт, 18:00', address: 'ул. Скобелевская, 21', desc: 'Изучим базовые движения.'},
+      {id:'music', title:'Игра на гитаре', category:'Музыка', image:'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80', price:1000, coords: [55.570, 37.520], promo: true, max_seats: 6, time: 'Ср, 17:00', address: 'ул. Южнобутовская, 117', desc: 'Разберем аккорды.'},
+      {id:'theatre', title:'Театральная студия', category:'Театр', image:'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.530, 37.560], promo: false, max_seats: 12, time: 'Сб, 15:00', address: 'ул. Веневская, 12', desc: 'Актерское мастерство.'},
+      {id:'robotics', title:'Робототехника', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1500, coords: [55.550, 37.510], promo: true, max_seats: 8, time: 'Вс, 10:00', address: 'ул. Поляны, 5', desc: 'Соберем робота.'},
+      {id:'art2', title:'Акварель', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:850, coords: [55.580, 37.540], promo: false, max_seats: 10, time: 'Сб, 12:00', address: 'ул. Ливенская, 2', desc: 'Техники акварели.'},
+      {id:'sport', title:'ОФП для детей', category:'Спорт', image:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80', price:600, coords: [55.545, 37.570], promo: false, max_seats: 20, time: 'Вт, 16:00', address: 'ул. Остафьевская, 8', desc: 'Общая физподготовка.'},
+      {id:'chess', title:'Шахматный клуб', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.535, 37.520], promo: false, max_seats: 12, time: 'Чт, 18:30', address: 'ул. Краснолиманская, 1', desc: 'Разбор дебютов.'},
+      {id:'vocal', title:'Вокал', category:'Музыка', image:'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=600&q=80', price:1100, coords: [55.575, 37.560], promo: true, max_seats: 5, time: 'Пт, 19:00', address: 'ул. Изюмская, 39', desc: 'Развитие слуха и голоса.'}
     ];
 
     let items = [...defaultItems];
@@ -481,7 +476,9 @@
           </div>
           <button class="heart" data-save="${a.id}" aria-pressed="${favorites.includes(a.id)}">${favorites.includes(a.id)?'♥':'♡'}</button>
           <h3>${a.title}</h3>
-          <p>${a.category} · Разовое посещение</p>
+          <p style="margin-bottom:5px;"><b>Время:</b> ${a.time || 'Не указано'}</p>
+          <p style="margin-bottom:5px;"><b>Адрес:</b> ${a.address || 'Не указан'}</p>
+          <p>${a.desc || ''}</p>
           ${statusHtml}
           <div class="card-foot">
             <strong>${a.price} ₽</strong>
@@ -570,54 +567,12 @@
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
           window.loadMyBusinessClasses();
-          window.loadBusinessAnalytics(user.id);
         }
       } else {
         logoutBtn.style.display = 'none';
         userNameSpan.textContent = 'Мой выбор';
         currentUserProfile = null;
       }
-    };
-
-    // АНАЛИТИКА: Пульс района и Бизнес-статистика
-    window.loadBusinessAnalytics = async function(studioId) {
-      const { data: classes } = await supabaseClient.from('classes').select('id, category').eq('studio_id', studioId);
-      if (classes && classes.length > 0) {
-        const catCount = {};
-        classes.forEach(c => { catCount[c.category] = (catCount[c.category] || 0) + 1; });
-        const topCat = Object.keys(catCount).reduce((a, b) => catCount[a] > catCount[b] ? a : b);
-        document.getElementById('stat-top-category').textContent = topCat;
-
-        const classIds = classes.map(c => c.id);
-        const { data: bookings } = await supabaseClient.from('ryadom').select('created_at, status').in('class_id', classIds);
-        
-        if (bookings && bookings.length > 0) {
-          const days = {0:'Вс', 1:'Пн', 2:'Вт', 3:'Ср', 4:'Чт', 5:'Пт', 6:'Сб'};
-          const dayCount = {};
-          let rejections = 0;
-          bookings.forEach(b => {
-            if (b.status === 'rejected') rejections++;
-            const day = new Date(b.created_at).getDay();
-            dayCount[day] = (dayCount[day] || 0) + 1;
-          });
-          const peakDay = Object.keys(dayCount).reduce((a, b) => dayCount[a] > dayCount[b] ? a : b);
-          document.getElementById('stat-peak-day').textContent = days[peakDay];
-          document.getElementById('stat-rejections').textContent = rejections;
-        }
-      }
-    };
-
-    window.loadDistrictPulse = async function() {
-      const { count: totalBookings } = await supabaseClient.from('ryadom').select('*', { count: 'exact', head: true });
-      const { data: classes } = await supabaseClient.from('classes').select('category');
-      
-      let topCat = 'Не определено';
-      if (classes && classes.length > 0) {
-        const catCount = {};
-        classes.forEach(c => { catCount[c.category] = (catCount[c.category] || 0) + 1; });
-        topCat = Object.keys(catCount).reduce((a, b) => catCount[a] > catCount[b] ? a : b);
-      }
-      document.getElementById('district-pulse').textContent = `Всего записей: ${totalBookings || 0}. Самое популярное направление: ${topCat}.`;
     };
 
     window.logoutUser = async function() {
@@ -664,8 +619,7 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) return alert('Войдите в аккаунт!');
 
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-${Math.random()}.${fileExt}`;
+      const fileName = `${user.id}-${Math.random()}.${file.name.split('.').pop()}`;
 
       const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
 
@@ -708,6 +662,22 @@
       } else { info.style.display = 'none'; }
     };
 
+    // УМНАЯ АНАЛИТИКА ДЛЯ БИЗНЕСА (Платная)
+    window.analyzeBestTime = function() {
+      const resDiv = document.getElementById('analytics-result');
+      resDiv.style.display = 'block';
+      resDiv.textContent = 'Анализ геолокации...';
+      
+      navigator.geolocation.getCurrentPosition((pos) => {
+        // Имитация анализа: на основе координат выдаем псевдо-результат
+        setTimeout(() => {
+          resDiv.innerHTML = '📈 <b>Рекомендация:</b> В вашем районе (Бутово) родители чаще всего записываются на <b>Субботу (11:00)</b> и <b>Воскресенье (14:00)</b>. Популярное направление: Рисование.';
+        }, 1500);
+      }, () => {
+        resDiv.innerHTML = 'Разрешите доступ к геолокации для анализа района.';
+      });
+    };
+
     window.openBookingModal = function(id, title) {
       currentClassId = id;
       document.getElementById('modal-class-title').textContent = title;
@@ -735,7 +705,6 @@
         window.showToast('Вы успешно записались!');
         window.renderGrid('catalog-grid', items); 
         window.renderGrid('featured', items.slice(0, 3));
-        window.loadDistrictPulse();
       }
     });
 
@@ -830,11 +799,13 @@
           statusLabel = `<span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Активна</span>`;
           actionHtml = `
             <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
-            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить (Я на месте)</button>
+            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить</button>
           `;
         } else if (b.status === 'completed') {
           statusLabel = `<span style="background:#e3f2e1; color:#3b7a35; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Завершено</span>`;
           actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>`;
+        } else if (b.status === 'cancelled') {
+          statusLabel = `<span style="background:#f8d7da; color:#721c24; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Отменено</span>`;
         }
 
         return `
@@ -923,6 +894,9 @@
       const { error } = await supabaseClient.from('classes').insert([{
         title: document.getElementById('new-title').value,
         category: document.getElementById('new-category').value,
+        class_time: document.getElementById('new-time').value,
+        address: document.getElementById('new-address').value,
+        description: document.getElementById('new-desc').value,
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
         studio_id: user.id, lat: lat, lng: lng, is_promo: isPromo, max_seats: maxSeats
@@ -944,13 +918,13 @@
       if (!error && data) {
         const dbItems = data.map(c => ({
           id: c.id, title: c.title, category: c.category, image: c.image_url, 
-          price: c.price, coords: [c.lat || 55.566, c.lng || 37.545], promo: c.is_promo, max_seats: c.max_seats || 10
+          price: c.price, coords: [c.lat || 55.566, c.lng || 37.545], promo: c.is_promo, max_seats: c.max_seats || 10,
+          time: c.class_time, address: c.address, desc: c.description
         }));
         items = [...defaultItems, ...dbItems]; 
         window.renderGrid('featured', items.slice(0, 3));
         if(document.getElementById('page-catalog').classList.contains('active')) window.renderGrid('catalog-grid', items);
         drawCityMap();
-        window.loadDistrictPulse();
       }
     };
 
@@ -965,12 +939,9 @@
     };
 
     window.showUserRadius = function() {
-      // Принудительно показываем контейнер с картой, если он скрыт
       document.getElementById('map-container').style.display = 'block';
-      
       if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
       
-      // Небольшая задержка, чтобы карта успела отрисоваться
       setTimeout(() => {
         map.invalidateSize(); 
         navigator.geolocation.getCurrentPosition(pos => {
@@ -980,8 +951,8 @@
           userLocationCircle = L.circle(userCoords, { color: '#b17a91', fillColor: '#efd4dc', fillOpacity: 0.3, radius: 1000 }).addTo(map);
           L.marker(userCoords).addTo(map).bindPopup('Вы здесь').openPopup();
           map.flyTo(userCoords, 14);
-          window.showToast('Зона 15-мин. доступности построена');
-        }, (err) => {
+          window.showToast('Зона доступности построена');
+        }, () => {
           alert("Разрешите доступ к геолокации в браузере.");
         });
       }, 300);
@@ -1058,7 +1029,6 @@
         document.getElementById('business-auth-warning').style.display = 'none';
         document.getElementById('business-panel').style.display = 'block';
         window.loadMyBusinessClasses();
-        window.loadBusinessAnalytics(user.id);
       }
     };
 
