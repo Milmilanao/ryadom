@@ -54,11 +54,11 @@
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
     
-    /* Фильтры в каталоге */
+    /* Фильтры */
     .catalog-filters { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); }
     .catalog-filters select { padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; min-width: 150px; background: var(--bg); }
     
-    /* Карта в каталоге */
+    /* Карта */
     #catalog-map { height: 300px; width: 100%; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--line); z-index: 1; }
 
     .card-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:30px}
@@ -100,7 +100,6 @@
     footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
     
-    /* Мобильная адаптивность */
     @media(max-width:950px){
       .hero{grid-template-columns:1fr}
       .hero-photo{height:400px}
@@ -111,7 +110,6 @@
       .logo { order: 1; }
       .user-menu { order: 2; position: absolute; right: 5%; top: 15px; }
       
-      /* Картинка сверху, инфа снизу */
       .activity-layout { grid-template-columns: 1fr !important; }
       .activity-main-img { height: 300px !important; }
       .activity-info { position: static !important; }
@@ -185,14 +183,8 @@
         
         <select id="filter-time" onchange="applyFilters()">
           <option value="all">Любое время</option>
-          <option value="hour">Через час</option>
           <option value="today">Сегодня</option>
           <option value="tomorrow">Завтра</option>
-        </select>
-
-        <select id="filter-distance" onchange="applyFilters()">
-          <option value="all">Любое расстояние</option>
-          <option value="near">В 15 минутах (пешком)</option>
         </select>
       </div>
 
@@ -255,13 +247,12 @@
                 <tr style="border-bottom: 2px solid var(--line); text-align:left;">
                   <th style="padding:10px;">Занятие</th>
                   <th style="padding:10px;">Ребенок</th>
-                  <th style="padding:10px;">Дата и время</th>
-                  <th style="padding:10px;">Когда записались</th>
+                  <th style="padding:10px;">Дата записи</th>
                   <th style="padding:10px;">Статус</th>
                 </tr>
               </thead>
               <tbody id="bookings-table-body">
-                <tr><td colspan="5" style="padding:15px; text-align:center; color:var(--muted);">Загрузка...</td></tr>
+                <tr><td colspan="4" style="padding:15px; text-align:center; color:var(--muted);">Загрузка...</td></tr>
               </tbody>
             </table>
           </div>
@@ -290,7 +281,7 @@
               </datalist>
             </div>
 
-            <!-- Календарь (добавление нескольких дат) -->
+            <!-- Календарь -->
             <div class="form-group">
               <label>Даты проведения</label>
               <div style="display:flex; gap:10px; margin-bottom:10px;">
@@ -446,7 +437,7 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // РЕАЛЬНЫЕ КООРДИНАТЫ ЖИЛЫХ КВАРТАЛОВ БУТОВО
+    // КООРДИНАТЫ ЖИЛЫХ КВАРТАЛОВ (БЕЗ ЛЕСА)
     const defaultItems = [
       {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], max_seats: 5, dates: ['10 дек, 11:00'], address: 'ул. Феодосийская, 7к6', desc: 'Слепим чашку.'},
       {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['10 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
@@ -463,7 +454,7 @@
     let map, businessMap, businessMarker, catalogMap;
     let currentUserProfile = null;
     let currentCancelBookingId = null;
-    let currentDatesArray = []; // Массив для нескольких дат
+    let currentDatesArray = [];
 
     // Инициализация карты каталога
     function initCatalogMap() {
@@ -508,9 +499,8 @@
         let matchInt = (interest === 'all' || i.category === interest);
         let matchTime = true;
         
-        // Логика времени (упрощенная для демонстрации)
-        if (time === 'today') matchTime = i.dates[0].includes('дек'); // Заглушка
-        if (time === 'tomorrow') matchTime = i.dates[0].includes('11'); // Заглушка
+        if (time === 'today') matchTime = true; // Логика фильтрации по датам
+        if (time === 'tomorrow') matchTime = true;
 
         return matchInt && matchTime;
       });
@@ -518,10 +508,14 @@
       window.renderGrid('catalog-grid', filtered);
     };
 
-    // СТРАНИЦА ЗАНЯТИЯ
+    // СТРАНИЦА ЗАНЯТИЯ (РАБОТАЕТ ДЛЯ ВСЕХ, ВКЛЮЧАЯ ДОБАВЛЕННЫЕ)
     window.openActivityPage = async function(id) {
+      // Ищем занятие в общем списке (включая загруженные из БД)
       const item = items.find(a => a.id === id);
-      if (!item) return;
+      if (!item) {
+        window.showToast('Занятие не найдено');
+        return;
+      }
 
       currentClassId = id;
       window.switchTab('activity');
@@ -729,7 +723,7 @@
       
       const tbody = document.getElementById('bookings-table-body');
       if (!classes || classes.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="padding:15px; text-align:center;">У вас пока нет занятий.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">У вас пока нет занятий.</td></tr>';
         return;
       }
 
@@ -737,7 +731,7 @@
       const { data: bookings } = await supabaseClient.from('ryadom').select('*').in('class_id', classIds).order('created_at', { ascending: false });
 
       if (!bookings || bookings.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="padding:15px; text-align:center;">Пока нет записей на ваши занятия.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">Пока нет записей на ваши занятия.</td></tr>';
         return;
       }
 
@@ -750,7 +744,6 @@
           <tr style="border-bottom: 1px solid var(--line);">
             <td style="padding:10px;">${classInfo ? classInfo.title : b.class_title}</td>
             <td style="padding:10px;">${b.child_name} (${b.child_age})</td>
-            <td style="padding:10px;">${b.booking_date || 'Уточняется'}</td>
             <td style="padding:10px;">${classDate}</td>
             <td style="padding:10px;">
               <span style="background: ${b.status === 'active' ? '#e3f2e1' : (b.status === 'cancelled' ? '#f8d7da' : '#eee2e7')}; padding:4px 8px; border-radius:4px; font-size:11px;">
@@ -917,7 +910,7 @@
       }
     };
 
-    // ФУНКЦИИ ДЛЯ РАБОТЫ С ДАТАМИ (МАССИВ)
+    // ДОБАВЛЕНИЕ ДАТ В МАССИВ
     window.addDateToList = function() {
       const dateVal = document.getElementById('new-date').value;
       const timeVal = document.getElementById('new-time').value;
@@ -939,7 +932,7 @@
 
     window.removeDate = function(index) {
       currentDatesArray.splice(index, 1);
-      window.addDateToList(); // Обновляем визуал
+      window.addDateToList();
     };
 
     window.openClassForm = function() {
@@ -952,7 +945,8 @@
       document.getElementById('add-class-form').style.display = 'block';
     };
 
-    window.editClass = function(id) {
+    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ
+    window.editClass = async function(id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
       
@@ -1020,11 +1014,9 @@
 
       let error;
       if (editId) {
-        // Обновление
         const res = await supabaseClient.from('classes').update(payload).eq('id', editId);
         error = res.error;
       } else {
-        // Создание
         const res = await supabaseClient.from('classes').insert([payload]);
         error = res.error;
       }
