@@ -165,11 +165,10 @@
         <h1>Каталог</h1>
       </div>
       
-      <!-- ИИ Бот -->
       <div style="background: var(--pink); padding: 25px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
         <div>
           <h3 style="margin-bottom: 5px; color: var(--ink);">Не знаете, что выбрать?</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет несколько вариантов по интересам.</p>
+          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятия по интересам.</p>
         </div>
         <button class="btn" onclick="openAIBot()">Подобрать с ИИ ↗</button>
       </div>
@@ -193,8 +192,10 @@
         </select>
 
         <select id="filter-distance" onchange="applyFilters()">
-          <option value="all">Любое расстояние</option>
-          <option value="near">Ближайшие (в 15 мин)</option>
+          <option value="all">Любая удаленность</option>
+          <option value="5">Идти 5 минут</option>
+          <option value="10">Идти 10 минут</option>
+          <option value="15">Идти 15 минут</option>
         </select>
       </div>
 
@@ -287,7 +288,7 @@
           
           <form id="new-class-form">
             <div class="form-group">
-              <label>Название студии (ваше имя)</label>
+              <label>Название студии</label>
               <input type="text" id="new-studio-name" required placeholder="Например, Студия Роботов">
             </div>
             <div class="form-group">
@@ -315,8 +316,8 @@
             </div>
 
             <div class="form-group">
-              <label>Адрес</label>
-              <input type="text" id="new-address" required placeholder="ул. Ленина, д. 5">
+              <label>Адрес (координаты определятся автоматически)</label>
+              <input type="text" id="new-address" required placeholder="ул. Грина, 11">
             </div>
 
             <div class="form-group">
@@ -481,13 +482,11 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // КООРДИНАТЫ В ЖИЛЫХ КВАРТАЛАХ
+    // Тестовые данные (даты специально в будущем для тестов)
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['20 дек, 11:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['20 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['21 дек, 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'},
-      {id:'sb2', title:'Шахматы', studio_name:'Клуб Шахмат', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.540], max_seats: 10, dates: ['21 дек, 16:00'], address: 'ул. Знаменские Садки, 5', desc: 'Изучаем фигуры.'},
-      {id:'sb3', title:'Творческая мастерская', studio_name:'Тёплая глина', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['22 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'}
+      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['2026-12-20 11:00', '2026-12-21 14:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
+      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['2026-12-20 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['2026-12-21 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'}
     ];
 
     let items = [...defaultItems];
@@ -497,18 +496,29 @@
     let currentUserProfile = null;
     let currentCancelBookingId = null;
     let currentDatesArray = [];
-    let currentTargetCoords = null;
-    let currentSelectedBusiness = null;
+    let userLocation = null;
 
-    // Инициализация карты каталога
+    // Функция расчета расстояния (Haversine)
+    function getDistanceInMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const φ1 = lat1 * Math.PI/180;
+      const φ2 = lat2 * Math.PI/180;
+      const Δφ = (lat2-lat1) * Math.PI/180;
+      const Δλ = (lon2-lon1) * Math.PI/180;
+      const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ/2) * Math.sin(Δλ/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => { userLocation = [pos.coords.latitude, pos.coords.longitude]; });
+    }
+
     function initCatalogMap() {
       if (catalogMap) return;
       catalogMap = L.map('catalog-map').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(catalogMap);
-      
-      items.forEach(item => {
-        L.marker(item.coords).addTo(catalogMap).bindPopup(`<b>${item.title}</b><br>${item.price} ₽`);
-      });
+      items.forEach(item => { L.marker(item.coords).addTo(catalogMap).bindPopup(`<b>${item.title}</b><br>${item.price} ₽`); });
     }
 
     window.switchTab = async function(tabId) {
@@ -522,104 +532,99 @@
       document.querySelectorAll('.header nav a').forEach(el => el.classList.remove('active'));
       if(document.getElementById('nav-' + tabId)) document.getElementById('nav-' + tabId).classList.add('active');
 
-      if(tabId === 'catalog') {
-        if (!catalogMap) setTimeout(initCatalogMap, 100);
-        window.applyFilters();
-      }
-      if(tabId === 'saved') {
-        window.renderGrid('saved-grid', items.filter(a => favorites.includes(String(a.id))));
-        window.loadMyBookings();
-      }
+      if(tabId === 'catalog') { if (!catalogMap) setTimeout(initCatalogMap, 100); window.applyFilters(); }
+      if(tabId === 'saved') { window.renderGrid('saved-grid', items.filter(a => favorites.includes(String(a.id)))); window.loadMyBookings(); }
       if(tabId === 'business') window.checkBusinessAuth();
       window.scrollTo(0, 0);
     };
 
-    // ФИЛЬТРЫ
     window.applyFilters = function() {
       const interest = document.getElementById('filter-interest').value;
       const time = document.getElementById('filter-time').value;
       const distance = document.getElementById('filter-distance').value;
       
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
       let filtered = items.filter(i => {
         let matchInt = (interest === 'all' || i.category === interest);
-        let matchTime = true; // Заглушка для времени
-        let matchDist = true; // Заглушка для расстояния
+        let matchTime = false;
 
+        if (time === 'all') { matchTime = true; } 
+        else if (Array.isArray(i.dates)) {
+          matchTime = i.dates.some(dateStr => {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return false;
+            if (time === 'today') return d >= today && d < tomorrow;
+            if (time === 'tomorrow') {
+              const dayAfter = new Date(tomorrow);
+              dayAfter.setDate(dayAfter.getDate() + 1);
+              return d >= tomorrow && d < dayAfter;
+            }
+            return false;
+          });
+        }
+
+        let matchDist = true;
+        if (distance !== 'all' && userLocation) {
+          const distMeters = getDistanceInMeters(userLocation[0], userLocation[1], i.coords[0], i.coords[1]);
+          const maxDist = parseInt(distance) * 80; // ~80м в минуту
+          matchDist = distMeters <= maxDist;
+        }
         return matchInt && matchTime && matchDist;
       });
-      
       window.renderGrid('catalog-grid', filtered);
     };
 
-    // СТРАНИЦА ЗАНЯТИЯ
     window.openActivityPage = async function(id) {
       const item = items.find(a => String(a.id) === String(id));
-      if (!item) {
-        window.showToast('Занятие не найдено');
-        return;
-      }
+      if (!item) return window.showToast('Занятие не найдено');
 
       currentClassId = String(id);
-      currentTargetCoords = item.coords;
-      currentSelectedBusiness = item.studio_name;
       window.switchTab('activity');
       
       const { data: reviews } = await supabaseClient.from('reviews').select('*').eq('class_id', currentClassId).order('created_at', { ascending: false });
+      let reviewsHtml = reviews && reviews.length > 0 ? reviews.map(r => `
+        <div style="background:var(--bg); padding:20px; border-radius:8px; margin-bottom:15px;">
+          <div style="color:#e6b800; font-size:14px; margin-bottom:5px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          <p style="font-size:13px; margin-bottom:10px;">«${r.review_text}»</p>
+        </div>
+      `).join('') : '<p style="font-size:13px; color:var(--muted);">Пока нет отзывов.</p>';
 
-      let reviewsHtml = '';
-      if (reviews && reviews.length > 0) {
-        reviewsHtml = reviews.map(r => {
-          const avatarUrl = r.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${r.parent_name}`;
-          return `
-            <div style="background:var(--bg); padding:20px; border-radius:8px; margin-bottom:15px;">
-              <div style="color:#e6b800; font-size:14px; margin-bottom:5px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-              <p style="font-size:13px; margin-bottom:10px;">«${r.review_text}»</p>
-              <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-                <img src="${avatarUrl}" style="width:30px; height:30px; border-radius:50%;">
-                <span style="font-size:12px; font-weight:600;">${r.parent_name || 'Аноним'}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        reviewsHtml = '<p style="font-size:13px; color:var(--muted);">Пока нет отзывов.</p>';
-      }
-
-      const imgUrl = (item.image && item.image.startsWith('http')) ? item.image : item.image;
-      const datesStr = Array.isArray(item.dates) ? item.dates.join(' | ') : item.dates;
+      const imgUrl = item.image;
+      const datesList = Array.isArray(item.dates) ? item.dates.map(d => `<span style="display:inline-block; background:var(--bg); padding:5px 10px; border-radius:20px; font-size:12px; margin-bottom:5px;">${d}</span>`).join(' ') : item.dates;
       
       document.getElementById('activity-content').innerHTML = `
         <div style="padding: 20px 0;">
           <button class="text-link" onclick="switchTab('catalog')" style="background:none; border:none; margin-bottom:20px;">← Назад</button>
-          
           <div class="activity-layout">
             <div class="activity-photo-block">
-              <div class="activity-main-img"><img src="${imgUrl}"></div>
+              <div class="activity-main-img" style="height:400px; border-radius:12px; overflow:hidden; margin-bottom:20px;"><img src="${imgUrl}"></div>
               <h3 style="margin-top:30px;">Подробнее о занятии</h3>
               <p style="font-size:15px; line-height:1.8;">${item.desc || 'Описание пока не добавлено.'}</p>
               <h3 style="margin-top:40px;">Отзывы родителей</h3>
               <div style="margin-top:15px;">${reviewsHtml}</div>
             </div>
             
-            <div class="activity-info">
+            <div class="activity-info" style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); height:fit-content; position:sticky; top:120px;">
               <span class="category-label" style="position:static; display:inline-block; margin-bottom:15px;">${item.category}</span>
-              <h1>${item.title}</h1>
+              <h1 style="font-size:32px; margin-bottom:15px;">${item.title}</h1>
               
-              <!-- Кнопка перехода на страницу бизнеса -->
               <a href="#" onclick="openBusinessProfile('${item.studio_name}'); return false;" style="display:inline-block; margin-bottom:15px; text-decoration:underline; color:var(--terra); font-weight:600;">
                 🏢 ${item.studio_name || 'Студия'} (все занятия)
               </a>
 
-              <div class="activity-meta">
-                <span>🕒 <b>Даты:</b> ${datesStr || 'Уточняется'}</span>
-                <span>📍 <b>Адрес:</b> ${item.address || 'Уточняется'}</span>
+              <div style="margin-bottom:20px; font-size:14px;">
+                <div style="margin-bottom:10px;"><b>🕒 Даты:</b><br><div style="margin-top:5px;">${datesList}</div></div>
+                <div><b>📍 Адрес:</b> ${item.address || 'Уточняется'}</div>
               </div>
 
               <div style="font-size:24px; font-weight:800; margin-bottom:20px;">${item.price} ₽</div>
               
               <button class="btn" style="width:100%; margin-bottom:10px;" onclick="tryBook('${item.id}', '${item.title}')">Записаться</button>
               <button class="btn btn-secondary" style="width:100%;" onclick="buildRouteToStudio(${item.coords[0]}, ${item.coords[1]}, '${item.title}')">Маршрут</button>
-              
               <div id="route-map" style="display:none; margin-top:20px;"></div>
             </div>
           </div>
@@ -628,7 +633,6 @@
       window.scrollTo(0, 0);
     };
 
-    // СТРАНИЦА ПРОФИЛЯ БИЗНЕСА (ВСЕ ЗАНЯТИЯ СТУДИИ)
     window.openBusinessProfile = function(studioName) {
       const studioItems = items.filter(i => i.studio_name === studioName);
       document.getElementById('business-profile-title').textContent = studioName;
@@ -638,33 +642,19 @@
 
     window.renderGrid = async function(containerId, list) {
       const { data: allBookings } = await supabaseClient.from('ryadom').select('class_id').eq('status', 'active');
-      
       const html = list.map(a => {
         const bookedCount = allBookings ? allBookings.filter(b => String(b.class_id) === String(a.id)).length : 0;
         const seatsLeft = (a.max_seats || 10) - bookedCount;
-        
-        let statusHtml = '';
-        if (seatsLeft <= 0) statusHtml = `<span class="seats-info seats-red">Мест нет</span>`;
-        else if (seatsLeft <= 2) statusHtml = `<span class="seats-info seats-yellow">Осталось: ${seatsLeft}</span>`;
-        else statusHtml = `<span class="seats-info seats-green">Свободно: ${seatsLeft}</span>`;
-
-        const imgUrl = a.image || 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+        let statusHtml = seatsLeft <= 0 ? `<span class="seats-info seats-red">Мест нет</span>` : (seatsLeft <= 2 ? `<span class="seats-info seats-yellow">Осталось: ${seatsLeft}</span>` : `<span class="seats-info seats-green">Свободно: ${seatsLeft}</span>`);
         const datesStr = Array.isArray(a.dates) ? a.dates[0] : a.dates;
-        
         return `
         <article class="card" onclick="openActivityPage('${a.id}')">
-          <div class="card-photo">
-            <img src="${imgUrl}" alt="${a.title}">
-            <span class="category-label">${a.category}</span>
-          </div>
+          <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
           <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(String(a.id))?'♥':'♡'}</button>
           <h3>${a.title}</h3>
           <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${datesStr} · ${a.address}</p>
           ${statusHtml}
-          <div class="card-foot">
-            <strong>${a.price} ₽</strong>
-            <span style="color:var(--terra); font-size:11px;">Подробнее ↗</span>
-          </div>
+          <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra); font-size:11px;">Подробнее ↗</span></div>
         </article>
       `}).join('');
       document.getElementById(containerId).innerHTML = html;
@@ -688,12 +678,7 @@
 
     window.tryBook = async function(id, title) {
       const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) {
-        window.openAuthModal();
-        localStorage.setItem('pending_booking_id', id);
-        localStorage.setItem('pending_booking_title', title);
-        return;
-      }
+      if (!user) { window.openAuthModal(); localStorage.setItem('pending_booking_id', id); localStorage.setItem('pending_booking_title', title); return; }
       window.openBookingModal(id, title);
     };
 
@@ -707,15 +692,9 @@
       e.preventDefault();
       const reason = document.getElementById('cancel-reason').value;
       if (!reason) return alert("Выберите причину");
-      
       const { error } = await supabaseClient.from('ryadom').update({ status: 'cancelled', cancel_reason: reason }).eq('id', currentCancelBookingId);
       if (error) alert("Ошибка отмены: " + error.message);
-      else {
-        window.closeModal('cancel-modal');
-        window.showToast('Запись отменена');
-        window.loadMyBookings();
-        window.renderGrid('catalog-grid', items);
-      }
+      else { window.closeModal('cancel-modal'); window.showToast('Запись отменена'); window.loadMyBookings(); window.renderGrid('catalog-grid', items); }
     });
     
     window.openAuthModal = function() { document.getElementById('auth-modal').style.display = 'flex'; };
@@ -731,22 +710,18 @@
       
       if (error) alert("Ошибка входа: " + error.message);
       else {
-        // ПРОВЕРКА РОЛИ
+        // Строгая проверка роли
         const userRole = data.user.user_metadata.role;
         if (userRole !== selectedRole) {
-          alert(`Вы зарегистрированы как "${userRole === 'parent' ? 'Родитель' : 'Студия'}". Пожалуйста, выберите правильную роль при входе.`);
+          alert(`Вы зарегистрированы как "${userRole === 'parent' ? 'Родитель' : 'Студия'}". Выберите правильную роль.`);
           await supabaseClient.auth.signOut();
           return;
         }
-
         window.closeModal('auth-modal');
         window.showToast('Вы вошли!');
         window.checkAuthStatus();
         const pendingId = localStorage.getItem('pending_booking_id');
-        if (pendingId) {
-          window.openBookingModal(pendingId, localStorage.getItem('pending_booking_title'));
-          localStorage.removeItem('pending_booking_id');
-        }
+        if (pendingId) { window.openBookingModal(pendingId, localStorage.getItem('pending_booking_title')); localStorage.removeItem('pending_booking_id'); }
       }
     });
 
@@ -768,21 +743,15 @@
       if (user) {
         logoutBtn.style.display = 'inline-block';
         const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-        if (profile) {
-          currentUserProfile = profile;
-          userNameSpan.textContent = profile.name || user.email.split('@')[0];
-        } else {
-          userNameSpan.textContent = user.email.split('@')[0];
-        }
+        currentUserProfile = profile;
+        userNameSpan.textContent = profile?.name || user.email.split('@')[0];
 
-        // ПРАВИЛЬНАЯ ЛОГИКА РОЛЕЙ
         if (user.user_metadata.role === 'business') {
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
           window.loadMyBusinessClasses();
           window.loadBusinessBookingsTable(user.id);
         } else {
-          // Если родитель, скрываем панель бизнеса, даже если он зашел во вкладку
           document.getElementById('business-panel').style.display = 'none';
           document.getElementById('business-auth-warning').style.display = 'block';
         }
@@ -793,41 +762,25 @@
       }
     };
 
-    // БАЗА ДАННЫХ ЗАПИСЕЙ ДЛЯ БИЗНЕСА
     window.loadBusinessBookingsTable = async function(studioId) {
       const { data: classes } = await supabaseClient.from('classes').select('id, title').eq('studio_id', studioId);
-      
       const tbody = document.getElementById('bookings-table-body');
-      if (!classes || classes.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">У вас пока нет занятий.</td></tr>';
-        return;
-      }
+      if (!classes || classes.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">У вас пока нет занятий.</td></tr>'; return; }
 
       const classIds = classes.map(c => c.id);
       const { data: bookings } = await supabaseClient.from('ryadom').select('*').in('class_id', classIds).order('created_at', { ascending: false });
-
-      if (!bookings || bookings.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">Пока нет записей на ваши занятия.</td></tr>';
-        return;
-      }
+      if (!bookings || bookings.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">Пока нет записей.</td></tr>'; return; }
 
       tbody.innerHTML = bookings.map(b => {
         const classInfo = classes.find(c => c.id === b.class_id);
         const classDate = new Date(b.created_at).toLocaleString('ru-RU');
         const statusStr = b.status === 'active' ? 'Активна' : b.status === 'cancelled' ? 'Отменена' : 'Завершена';
-        
-        return `
-          <tr style="border-bottom: 1px solid var(--line);">
+        return `<tr style="border-bottom: 1px solid var(--line);">
             <td style="padding:10px;">${classInfo ? classInfo.title : b.class_title}</td>
             <td style="padding:10px;">${b.child_name} (${b.child_age})</td>
             <td style="padding:10px;">${classDate}</td>
-            <td style="padding:10px;">
-              <span style="background: ${b.status === 'active' ? '#e3f2e1' : (b.status === 'cancelled' ? '#f8d7da' : '#eee2e7')}; padding:4px 8px; border-radius:4px; font-size:11px;">
-                ${statusStr}
-              </span>
-            </td>
-          </tr>
-        `;
+            <td style="padding:10px;"><span style="background: ${b.status === 'active' ? '#e3f2e1' : (b.status === 'cancelled' ? '#f8d7da' : '#eee2e7')}; padding:4px 8px; border-radius:4px; font-size:11px;">${statusStr}</span></td>
+          </tr>`;
       }).join('');
     };
 
@@ -851,20 +804,12 @@
       const { data: { user } } = await supabaseClient.auth.getUser();
 
       const { error } = await supabaseClient.from('ryadom').insert([{ 
-        class_id: currentClassId, 
-        class_title: document.getElementById('modal-class-title').textContent,
-        child_name: name, child_age: age, parent_phone: phone,
-        user_email: user ? user.email : 'guest',
-        status: 'active'
+        class_id: currentClassId, class_title: document.getElementById('modal-class-title').textContent,
+        child_name: name, child_age: age, parent_phone: phone, user_email: user ? user.email : 'guest', status: 'active'
       }]);
 
       if (error) alert("Ошибка: " + error.message);
-      else {
-        window.closeModal('booking-modal');
-        window.showToast('Вы успешно записались!');
-        window.renderGrid('catalog-grid', items); 
-        window.renderGrid('featured', items.slice(0, 3));
-      }
+      else { window.closeModal('booking-modal'); window.showToast('Вы успешно записались!'); window.renderGrid('catalog-grid', items); window.renderGrid('featured', items.slice(0, 3)); }
     });
 
     window.openReviewModal = function(id, title) {
@@ -878,7 +823,6 @@
       e.preventDefault();
       const btn = document.getElementById('submit-review-btn');
       btn.disabled = true; btn.textContent = 'Отправка...';
-
       const rating = parseInt(document.getElementById('review-rating').value);
       const text = document.getElementById('review-text').value;
       const classId = document.getElementById('review-modal').dataset.classId;
@@ -887,23 +831,18 @@
       
       const fileInput = document.getElementById('review-photo');
       let reviewImgUrl = '';
-
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
         const fileName = `review-${Date.now()}.${file.name.split('.').pop()}`;
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        if (!uploadError) {
-          const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
-          reviewImgUrl = data.publicUrl;
-        }
+        if (!uploadError) { const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName); reviewImgUrl = data.publicUrl; }
       }
 
       const authorName = currentUserProfile?.name || (user ? user.email.split('@')[0] : 'Аноним');
       const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
 
       const { error } = await supabaseClient.from('reviews').insert([{ 
-        class_id: classId, class_title: classTitle, parent_name: authorName,
-        avatar_url: authorAvatar, rating: rating, review_text: text, review_image_url: reviewImgUrl
+        class_id: classId, class_title: classTitle, parent_name: authorName, avatar_url: authorAvatar, rating: rating, review_text: text, review_image_url: reviewImgUrl
       }]);
 
       btn.disabled = false; btn.textContent = 'Отправить';
@@ -914,7 +853,7 @@
         document.getElementById('review-form').reset();
         window.showToast('Спасибо за ваш отзыв!');
         
-        // ПОСЛЕ ОТЗЫВА ПРЕДЛАГАЕМ ЕЩЕ ЗАНЯТИЯ
+        // Рекомендации после отзыва
         const nextClasses = items.filter(i => String(i.id) !== String(classId)).slice(0, 2);
         let recHtml = '<h3 style="margin-top:30px;">Рекомендуем попробовать еще:</h3><div class="card-grid" style="margin-top:15px;">';
         recHtml += nextClasses.map(a => `
@@ -925,7 +864,6 @@
           </article>
         `).join('');
         recHtml += '</div>';
-
         document.getElementById('activity-content').innerHTML += recHtml;
       }
     });
@@ -936,93 +874,57 @@
       if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
       
       const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
-      
-      if (error || !data || data.length === 0) {
-        container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>';
-        document.getElementById('tab-bookings-count').textContent = 0;
-        return;
-      }
+      if (error || !data || data.length === 0) { container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>'; document.getElementById('tab-bookings-count').textContent = 0; return; }
 
       document.getElementById('tab-bookings-count').textContent = data.length;
       container.innerHTML = data.map(b => {
         let actionHtml = '';
         let statusLabel = '';
-
         if (b.status === 'active') {
           statusLabel = `<span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Активна</span>`;
-          actionHtml = `
-            <button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
-            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить</button>
-          `;
+          actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
+            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить</button>`;
         } else if (b.status === 'completed') {
           statusLabel = `<span style="background:#e3f2e1; color:#3b7a35; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Завершено</span>`;
           actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>`;
         } else if (b.status === 'cancelled') {
           statusLabel = `<span style="background:#f8d7da; color:#721c24; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Отменено</span>`;
         }
-
-        return `
-        <div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; ${b.status === 'cancelled' ? 'opacity:0.5;' : ''}">
-          <div>
-            <h3 style="margin:0 0 5px;">${b.class_title}</h3>
-            <p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p>
-          </div>
-          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
-            ${statusLabel}
-            <div style="display:flex; gap:10px;">${actionHtml}</div>
-          </div>
-        </div>
-      `}).join('');
+        return `<div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; ${b.status === 'cancelled' ? 'opacity:0.5;' : ''}">
+          <div><h3 style="margin:0 0 5px;">${b.class_title}</h3><p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p></div>
+          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">${statusLabel}<div style="display:flex; gap:10px;">${actionHtml}</div></div>
+        </div>`;
+      }).join('');
     };
 
     window.completeBooking = async function(bookingId, classId, classTitle) {
       const { error } = await supabaseClient.from('ryadom').update({ status: 'completed' }).eq('id', bookingId);
       if (error) alert("Ошибка: " + error.message);
-      else {
-        window.showToast('Занятие завершено! Оставьте отзыв.');
-        window.loadMyBookings();
-        setTimeout(() => openReviewModal(classId, classTitle), 1000);
-      }
+      else { window.showToast('Занятие завершено! Оставьте отзыв.'); window.loadMyBookings(); setTimeout(() => openReviewModal(classId, classTitle), 1000); }
     };
 
     window.switchCabinetTab = function(tab, el) {
       document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
       el.classList.add('active');
-      
       document.getElementById('cabinet-favs').style.display = 'none';
       document.getElementById('cabinet-bookings').style.display = 'none';
-
       if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
-      if(tab === 'bookings') {
-        document.getElementById('cabinet-bookings').style.display = 'block';
-        window.loadMyBookings();
-      }
+      if(tab === 'bookings') { document.getElementById('cabinet-bookings').style.display = 'block'; window.loadMyBookings(); }
     };
 
-    // ДОБАВЛЕНИЕ ДАТ В МАССИВ
     window.addDateToList = function() {
       const dateVal = document.getElementById('new-date').value;
       const timeVal = document.getElementById('new-time').value;
       if (!dateVal || !timeVal) return alert("Выберите дату и время");
-      
       const formatted = `${dateVal} ${timeVal}`;
       currentDatesArray.push(formatted);
-      
       const container = document.getElementById('dates-list');
-      container.innerHTML = currentDatesArray.map((d, i) => `
-        <span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">
-          ${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span>
-        </span>
-      `).join('');
-      
+      container.innerHTML = currentDatesArray.map((d, i) => `<span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`).join('');
       document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
       document.getElementById('new-date').value = '';
     };
 
-    window.removeDate = function(index) {
-      currentDatesArray.splice(index, 1);
-      window.addDateToList();
-    };
+    window.removeDate = function(index) { currentDatesArray.splice(index, 1); window.addDateToList(); };
 
     window.openClassForm = function() {
       document.getElementById('form-title').textContent = 'Новое занятие';
@@ -1034,11 +936,9 @@
       document.getElementById('add-class-form').style.display = 'block';
     };
 
-    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ
     window.editClass = async function(id) {
       const item = items.find(i => String(i.id) === String(id));
-      if (!item) return alert("Занятие не найдено в локальном списке");
-      
+      if (!item) return alert("Занятие не найдено");
       document.getElementById('form-title').textContent = 'Редактировать занятие';
       document.getElementById('edit-class-id').value = String(id);
       document.getElementById('new-studio-name').value = item.studio_name || 'Моя студия';
@@ -1048,15 +948,9 @@
       document.getElementById('new-desc').value = item.desc;
       document.getElementById('new-price').value = item.price;
       document.getElementById('new-max-seats').value = item.max_seats;
-      
       currentDatesArray = Array.isArray(item.dates) ? item.dates : [item.dates];
-      document.getElementById('dates-list').innerHTML = currentDatesArray.map((d, i) => `
-        <span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">
-          ${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span>
-        </span>
-      `).join('');
+      document.getElementById('dates-list').innerHTML = currentDatesArray.map((d, i) => `<span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`).join('');
       document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
-      
       document.getElementById('add-class-form').style.display = 'block';
     };
 
@@ -1070,27 +964,29 @@
       
       const editId = document.getElementById('edit-class-id').value;
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
+      const address = document.getElementById('new-address').value;
       
+      // Геокодинг адреса
+      let lat = 55.560;
+      let lng = 37.535;
+      try {
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+        const geoData = await geoRes.json();
+        if (geoData && geoData.length > 0) { lat = parseFloat(geoData[0].lat); lng = parseFloat(geoData[0].lon); }
+      } catch (err) { console.log("Ошибка геокодинга"); }
+
       let imageUrl = document.getElementById('new-image').value;
       const fileInput = document.getElementById('new-class-photo');
-
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
         const fileName = `class-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
         const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        if (uploadError) {
-          alert("Ошибка при загрузке фото: " + uploadError.message);
-          btn.disabled = false; btn.textContent = 'Опубликовать'; return;
-        }
+        if (uploadError) { alert("Ошибка загрузки фото: " + uploadError.message); btn.disabled = false; btn.textContent = 'Опубликовать'; return; }
         const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
         imageUrl = data.publicUrl;
       }
 
       if (!imageUrl) imageUrl = 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
-
-      // Автоматическая генерация координат для Бутово (разброс)
-      const lat = 55.560 + (Math.random() - 0.5) * 0.02;
-      const lng = 37.535 + (Math.random() - 0.5) * 0.02;
 
       const payload = {
         studio_name: document.getElementById('new-studio-name').value,
@@ -1098,7 +994,7 @@
         category: document.getElementById('new-category').value,
         dates_array: currentDatesArray,
         class_dates: currentDatesArray[0] || 'Уточняется',
-        address: document.getElementById('new-address').value,
+        address: address,
         description: document.getElementById('new-desc').value,
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
@@ -1106,16 +1002,10 @@
       };
 
       let error;
-      if (editId) {
-        const res = await supabaseClient.from('classes').update(payload).eq('id', editId);
-        error = res.error;
-      } else {
-        const res = await supabaseClient.from('classes').insert([payload]);
-        error = res.error;
-      }
+      if (editId) { const res = await supabaseClient.from('classes').update(payload).eq('id', editId); error = res.error; }
+      else { const res = await supabaseClient.from('classes').insert([payload]); error = res.error; }
 
       btn.disabled = false; btn.textContent = 'Сохранить';
-
       if (error) alert("Ошибка БД: " + error.message);
       else {
         window.showToast('Занятие сохранено!');
@@ -1129,8 +1019,7 @@
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
         const dbItems = data.map(c => ({
-          id: String(c.id), title: c.title, studio_name: c.studio_name || 'Студия', 
-          category: c.category, image: c.image_url, 
+          id: String(c.id), title: c.title, studio_name: c.studio_name || 'Студия', category: c.category, image: c.image_url, 
           price: c.price, coords: [c.lat || 55.560, c.lng || 37.535], max_seats: c.max_seats || 10,
           dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description
         }));
@@ -1143,10 +1032,8 @@
     document.addEventListener("DOMContentLoaded", () => {
       window.loadClassesFromDB();
       window.checkAuthStatus();
-      
       map = L.map('map').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-      
       businessMap = L.map('business-map-picker').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
       businessMap.on('click', function(e) {
@@ -1155,40 +1042,29 @@
       });
     });
 
-    // РЕАЛЬНОЕ ПОСТРОЕНИЕ МАРШРУТА
     window.buildRouteToStudio = function(lat, lng, name) {
       const routeMapDiv = document.getElementById('route-map');
       routeMapDiv.style.display = 'block';
-      
       const routeMap = L.map('route-map').setView([lat, lng], 15);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(routeMap);
-
       L.marker([lat, lng]).addTo(routeMap).bindPopup(name).openPopup();
 
       if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
-
       navigator.geolocation.getCurrentPosition(pos => {
         const userCoords = [pos.coords.latitude, pos.coords.longitude];
         const url = `https://router.project-osrm.org/route/v1/foot/${userCoords[1]},${userCoords[0]};${lng},${lat}?overview=full&geometries=geojson`;
-
         fetch(url).then(r => r.json()).then(data => {
           if (data.code !== 'Ok') return alert('Не удалось построить маршрут.');
-          
           const route = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
           const routeLayer = L.polyline(route, {color: '#a3637d', weight: 5}).addTo(routeMap);
           routeMap.fitBounds(routeLayer.getBounds(), {padding: [20, 20]});
-          
           L.circleMarker(userCoords, {color: '#735263', fillColor: '#735263', fillOpacity: 1, radius: 8}).addTo(routeMap).bindPopup('Вы здесь');
-          
           const time = Math.ceil(data.routes[0].duration / 60);
           window.showToast(`Маршрут построен! Время в пути: ~${time} мин.`);
         });
-      }, () => {
-        alert("Разрешите доступ к геолокации для построения маршрута.");
-      });
+      }, () => { alert("Разрешите доступ к геолокации."); });
     };
 
-    // ИИ-ПОДБОРЩИК (ВЫДАЕТ НЕСКОЛЬКО ВАРИАНТОВ)
     window.openAIBot = function() {
       document.getElementById('ai-step-1').style.display = 'block';
       document.getElementById('ai-step-2').style.display = 'none';
@@ -1203,23 +1079,15 @@
 
     window.aiFindResult = function() {
       const interest = document.getElementById('ai-interest').value;
-      let matches = items.filter(i => i.category === interest).slice(0, 3); // Берем до 3-х
+      let matches = items.filter(i => i.category === interest).slice(0, 3);
       if (matches.length === 0) matches = items.slice(0, 3);
-
       let html = '';
       matches.forEach(bestMatch => {
-        html += `
-          <div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left; display:flex; gap:15px; cursor:pointer;" onclick="closeModal('ai-modal'); openActivityPage('${bestMatch.id}')">
-            <img src="${bestMatch.image}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0;">
-            <div>
-              <h4 style="margin:0 0 5px;">${bestMatch.title}</h4>
-              <p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.address}</p>
-              <b style="font-size:13px;">${bestMatch.price} ₽</b>
-            </div>
-          </div>
-        `;
+        html += `<div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left; display:flex; gap:15px; cursor:pointer;" onclick="closeModal('ai-modal'); openActivityPage('${bestMatch.id}')">
+          <img src="${bestMatch.image}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0;">
+          <div><h4 style="margin:0 0 5px;">${bestMatch.title}</h4><p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.address}</p><b style="font-size:13px;">${bestMatch.price} ₽</b></div>
+        </div>`;
       });
-
       document.getElementById('ai-result-cards').innerHTML = html;
       document.getElementById('ai-step-1').style.display = 'none';
       document.getElementById('ai-step-2').style.display = 'none';
@@ -1253,10 +1121,7 @@
       document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
         <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
           <b>${c.title}</b> 
-          <div>
-            <span>${c.price} ₽</span>
-            <button class="text-link" style="margin-left:15px; font-size:11px; border:none;" onclick="editClass('${c.id}')">Редактировать</button>
-          </div>
+          <div><span>${c.price} ₽</span><button class="text-link" style="margin-left:15px; font-size:11px; border:none;" onclick="editClass('${c.id}')">Редактировать</button></div>
         </div>
       `).join('') || '<p>У вас пока нет занятий.</p>';
     };
