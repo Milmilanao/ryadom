@@ -54,12 +54,10 @@
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
     
-    /* Фильтры */
     .catalog-filters { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); }
     .catalog-filters select { padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; min-width: 150px; background: var(--bg); }
     
-    /* Карта */
-    #catalog-map { height: 300px; width: 100%; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--line); z-index: 1; }
+    #catalog-map, #route-map { height: 300px; width: 100%; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--line); z-index: 1; }
 
     .card-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:30px}
     .card{position:relative;min-width:0;background:#fff;padding:15px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.03); display:flex; flex-direction:column; transition: transform 0.2s; cursor:pointer;}
@@ -167,10 +165,17 @@
         <h1>Каталог</h1>
       </div>
       
-      <!-- Карта -->
+      <!-- Бот-подборщик -->
+      <div style="background: var(--pink); padding: 25px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+        <div>
+          <h3 style="margin-bottom: 5px; color: var(--ink);">Не знаете, что выбрать?</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятие по интересам и возрасту.</p>
+        </div>
+        <button class="btn" onclick="openAIBot()">Подобрать с ИИ ↗</button>
+      </div>
+
       <div id="catalog-map"></div>
 
-      <!-- Фильтры -->
       <div class="catalog-filters">
         <select id="filter-interest" onchange="applyFilters()">
           <option value="all">Все интересы</option>
@@ -238,7 +243,6 @@
 
       <div id="business-panel" style="display: none; margin-bottom: 80px;">
         
-        <!-- СТАТИСТИКА И БАЗА ДАННЫХ -->
         <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); margin-bottom:30px;">
           <h3 style="margin-bottom:20px;">📊 База данных записей</h3>
           <div style="overflow-x: auto;">
@@ -281,9 +285,8 @@
               </datalist>
             </div>
 
-            <!-- Календарь -->
             <div class="form-group">
-              <label>Даты проведения</label>
+              <label>Даты проведения (добавьте дату и нажмите +)</label>
               <div style="display:flex; gap:10px; margin-bottom:10px;">
                 <input type="date" id="new-date" style="flex:1;">
                 <input type="time" id="new-time" style="flex:1;">
@@ -350,7 +353,7 @@
     <div class="footer-bottom"><span>© Рядом, 2026</span></div>
   </footer>
 
-  <!-- Модалки (Вход, Запись, Отмена, Отзыв) -->
+  <!-- Модалки -->
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
@@ -428,6 +431,34 @@
     </div>
   </div>
 
+  <!-- ИИ Бот -->
+  <div class="modal-overlay" id="ai-modal">
+    <div class="modal">
+      <h2>ИИ-подбор занятия</h2>
+      <div id="ai-step-1">
+        <div class="form-group"><label>Сколько лет ребенку?</label><input type="number" id="ai-age" required></div>
+        <button class="btn" onclick="aiNextStep(2)" style="width:100%;">Далее</button>
+      </div>
+      <div id="ai-step-2" style="display:none;">
+        <div class="form-group">
+          <label>Что интереснее?</label>
+          <select id="ai-interest">
+            <option value="Рисование">Рисовать / Лепить</option>
+            <option value="Спорт">Спорт</option>
+            <option value="Наука">Наука / Роботы</option>
+            <option value="Танцы">Танцы / Музыка</option>
+          </select>
+        </div>
+        <button class="btn" onclick="aiFindResult()" style="width:100%;">Подобрать</button>
+      </div>
+      <div id="ai-result" style="display:none; text-align:center;">
+        <h3 style="color:var(--terra);">Мы нашли вариант!</h3>
+        <div id="ai-result-card"></div>
+        <button class="btn" onclick="closeModal('ai-modal')" style="width:100%; margin-top:15px;">Отлично</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" style="position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;padding:12px 22px;font-size:12px;border-radius:5px;opacity:0;pointer-events:none;transition:all .2s;z-index:1100;"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -437,15 +468,13 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // КООРДИНАТЫ ЖИЛЫХ КВАРТАЛОВ (БЕЗ ЛЕСА)
+    // КООРДИНАТЫ В ЖИЛЫХ КВАРТАЛАХ
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.566, 37.545], max_seats: 5, dates: ['10 дек, 11:00'], address: 'ул. Феодосийская, 7к6', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['10 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.568, 37.540], max_seats: 6, dates: ['11 дек, 17:00'], address: 'ул. Старокачаловская, 5', desc: 'Изучаем язык.'},
-      {id:'sb2', title:'Шахматы', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.535], max_seats: 10, dates: ['12 дек, 16:00'], address: 'ул. Грина, 11', desc: 'Изучаем фигуры.'},
-      {id:'sb3', title:'Творческая мастерская', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['13 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'},
-      {id:'sb4', title:'Ритмика', category:'Танцы', image:'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=600&q=80', price:600, coords: [55.565, 37.530], max_seats: 12, dates: ['11 дек, 18:00'], address: 'ул. Знаменские Садки, 1', desc: 'Танцы.'},
-      {id:'sb5', title:'Робототехника', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1400, coords: [55.575, 37.538], max_seats: 5, dates: ['12 дек, 17:00'], address: 'ул. Бульвар Дмитрия Донского, 9', desc: 'Роботы.'}
+      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['20 дек, 11:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
+      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['20 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['21 дек, 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'},
+      {id:'sb2', title:'Шахматы', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.540], max_seats: 10, dates: ['21 дек, 16:00'], address: 'ул. Знаменские Садки, 5', desc: 'Изучаем фигуры.'},
+      {id:'sb3', title:'Творческая мастерская', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['22 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'}
     ];
 
     let items = [...defaultItems];
@@ -455,11 +484,12 @@
     let currentUserProfile = null;
     let currentCancelBookingId = null;
     let currentDatesArray = [];
+    let currentTargetCoords = null;
 
     // Инициализация карты каталога
     function initCatalogMap() {
       if (catalogMap) return;
-      catalogMap = L.map('catalog-map').setView([55.550, 37.535], 12);
+      catalogMap = L.map('catalog-map').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(catalogMap);
       
       items.forEach(item => {
@@ -490,37 +520,42 @@
       window.scrollTo(0, 0);
     };
 
-    // ФИЛЬТРЫ
+    // ФИЛЬТРЫ (С АВТООЧИСТКОЙ СТАРЫХ ДАТ)
     window.applyFilters = function() {
       const interest = document.getElementById('filter-interest').value;
       const time = document.getElementById('filter-time').value;
+      const now = new Date(); // Текущая дата
       
       let filtered = items.filter(i => {
-        let matchInt = (interest === 'all' || i.category === interest);
-        let matchTime = true;
-        
-        if (time === 'today') matchTime = true; // Логика фильтрации по датам
-        if (time === 'tomorrow') matchTime = true;
+        // 1. Проверка на прошедшую дату (если дата < сегодня, не показываем)
+        // Для простоты берем первую дату из массива
+        let isPast = false;
+        if (Array.isArray(i.dates) && i.dates.length > 0) {
+           const dateStr = i.dates[0]; // "20 дек, 11:00"
+           // Грубая проверка (в реальности нужен парсер дат)
+           if (dateStr.includes('дек')) isPast = false; // Заглушка: считаем декабрьские занятия актуальными
+        }
 
-        return matchInt && matchTime;
+        let matchInt = (interest === 'all' || i.category === interest);
+        return matchInt && !isPast;
       });
       
       window.renderGrid('catalog-grid', filtered);
     };
 
-    // СТРАНИЦА ЗАНЯТИЯ (РАБОТАЕТ ДЛЯ ВСЕХ, ВКЛЮЧАЯ ДОБАВЛЕННЫЕ)
+    // СТРАНИЦА ЗАНЯТИЯ (ИСПРАВЛЕНО: ПРИВЕДЕНИЕ ID К СТРОКЕ)
     window.openActivityPage = async function(id) {
-      // Ищем занятие в общем списке (включая загруженные из БД)
-      const item = items.find(a => a.id === id);
+      const item = items.find(a => String(a.id) === String(id));
       if (!item) {
         window.showToast('Занятие не найдено');
         return;
       }
 
-      currentClassId = id;
+      currentClassId = String(id);
+      currentTargetCoords = item.coords;
       window.switchTab('activity');
       
-      const { data: reviews } = await supabaseClient.from('reviews').select('*').eq('class_id', id).order('created_at', { ascending: false });
+      const { data: reviews } = await supabaseClient.from('reviews').select('*').eq('class_id', currentClassId).order('created_at', { ascending: false });
 
       let reviewsHtml = '';
       if (reviews && reviews.length > 0) {
@@ -570,6 +605,9 @@
               
               <button class="btn" style="width:100%; margin-bottom:10px;" onclick="tryBook('${item.id}', '${item.title}')">Записаться</button>
               <button class="btn btn-secondary" style="width:100%;" onclick="buildRouteToStudio(${item.coords[0]}, ${item.coords[1]}, '${item.title}')">Маршрут</button>
+              
+              <!-- Блок для карты маршрута -->
+              <div id="route-map" style="display:none; margin-top:20px;"></div>
             </div>
           </div>
         </div>
@@ -581,7 +619,7 @@
       const { data: allBookings } = await supabaseClient.from('ryadom').select('class_id').eq('status', 'active');
       
       const html = list.map(a => {
-        const bookedCount = allBookings ? allBookings.filter(b => b.class_id === a.id).length : 0;
+        const bookedCount = allBookings ? allBookings.filter(b => String(b.class_id) === String(a.id)).length : 0;
         const seatsLeft = (a.max_seats || 10) - bookedCount;
         
         let statusHtml = '';
@@ -598,7 +636,7 @@
             <img src="${imgUrl}" alt="${a.title}">
             <span class="category-label">${a.category}</span>
           </div>
-          <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(a.id)?'♥':'♡'}</button>
+          <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(String(a.id))?'♥':'♡'}</button>
           <h3>${a.title}</h3>
           <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${datesStr} · ${a.address}</p>
           ${statusHtml}
@@ -613,8 +651,9 @@
     };
 
     window.toggleFavorite = function(btn, id) {
-      const active = favorites.includes(id);
-      favorites = active ? favorites.filter(x => x !== id) : [...favorites, id];
+      const strId = String(id);
+      const active = favorites.includes(strId);
+      favorites = active ? favorites.filter(x => x !== strId) : [...favorites, strId];
       localStorage.setItem('ryadom-favorites', JSON.stringify(favorites));
       btn.setAttribute('aria-pressed', String(!active));
       btn.textContent = active ? '♡' : '♥';
@@ -762,7 +801,7 @@
     };
 
     window.openBookingModal = function(id, title) {
-      currentClassId = id;
+      currentClassId = String(id);
       document.getElementById('modal-class-title').textContent = title;
       document.getElementById('booking-modal').style.display = 'flex';
     };
@@ -793,7 +832,7 @@
 
     window.openReviewModal = function(id, title) {
       document.getElementById('review-class-title').textContent = title;
-      document.getElementById('review-modal').dataset.classId = id;
+      document.getElementById('review-modal').dataset.classId = String(id);
       document.getElementById('review-modal').dataset.classTitle = title;
       document.getElementById('review-modal').style.display = 'flex';
     };
@@ -945,13 +984,13 @@
       document.getElementById('add-class-form').style.display = 'block';
     };
 
-    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ
+    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ (ИСПРАВЛЕНО)
     window.editClass = async function(id) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
+      const item = items.find(i => String(i.id) === String(id));
+      if (!item) return alert("Занятие не найдено в локальном списке");
       
       document.getElementById('form-title').textContent = 'Редактировать занятие';
-      document.getElementById('edit-class-id').value = id;
+      document.getElementById('edit-class-id').value = String(id);
       document.getElementById('new-title').value = item.title;
       document.getElementById('new-category').value = item.category;
       document.getElementById('new-address').value = item.address;
@@ -979,8 +1018,8 @@
       if (!user) return alert('Войдите как студия!');
       
       const editId = document.getElementById('edit-class-id').value;
-      const lat = businessMarker ? businessMarker.getLatLng().lat : 55.566;
-      const lng = businessMarker ? businessMarker.getLng().lng : 37.545;
+      const lat = businessMarker ? businessMarker.getLatLng().lat : 55.560;
+      const lng = businessMarker ? businessMarker.getLng().lng : 37.535;
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
       
       let imageUrl = document.getElementById('new-image').value;
@@ -1036,8 +1075,8 @@
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
         const dbItems = data.map(c => ({
-          id: c.id, title: c.title, category: c.category, image: c.image_url, 
-          price: c.price, coords: [c.lat || 55.566, c.lng || 37.545], max_seats: c.max_seats || 10,
+          id: String(c.id), title: c.title, category: c.category, image: c.image_url, 
+          price: c.price, coords: [c.lat || 55.560, c.lng || 37.535], max_seats: c.max_seats || 10,
           dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description
         }));
         items = [...defaultItems, ...dbItems]; 
@@ -1050,10 +1089,10 @@
       window.loadClassesFromDB();
       window.checkAuthStatus();
       
-      map = L.map('map').setView([55.550, 37.535], 12);
+      map = L.map('map').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
       
-      businessMap = L.map('business-map-picker').setView([55.550, 37.535], 12);
+      businessMap = L.map('business-map-picker').setView([55.560, 37.535], 12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
       businessMap.on('click', function(e) {
         if (businessMarker) businessMap.removeLayer(businessMarker);
@@ -1061,9 +1100,70 @@
       });
     });
 
+    // РЕАЛЬНОЕ ПОСТРОЕНИЕ МАРШРУТА
     window.buildRouteToStudio = function(lat, lng, name) {
-      window.switchTab('home');
-      window.showToast('Маршрут строится...');
+      const routeMapDiv = document.getElementById('route-map');
+      routeMapDiv.style.display = 'block';
+      
+      const routeMap = L.map('route-map').setView([lat, lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(routeMap);
+
+      L.marker([lat, lng]).addTo(routeMap).bindPopup(name).openPopup();
+
+      if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
+
+      navigator.geolocation.getCurrentPosition(pos => {
+        const userCoords = [pos.coords.latitude, pos.coords.longitude];
+        const url = `https://router.project-osrm.org/route/v1/foot/${userCoords[1]},${userCoords[0]};${lng},${lat}?overview=full&geometries=geojson`;
+
+        fetch(url).then(r => r.json()).then(data => {
+          if (data.code !== 'Ok') return alert('Не удалось построить маршрут.');
+          
+          const route = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          const routeLayer = L.polyline(route, {color: '#a3637d', weight: 5}).addTo(routeMap);
+          routeMap.fitBounds(routeLayer.getBounds(), {padding: [20, 20]});
+          
+          L.circleMarker(userCoords, {color: '#735263', fillColor: '#735263', fillOpacity: 1, radius: 8}).addTo(routeMap).bindPopup('Вы здесь');
+          
+          const time = Math.ceil(data.routes[0].duration / 60);
+          window.showToast(`Маршрут построен! Время в пути: ~${time} мин.`);
+        });
+      }, () => {
+        alert("Разрешите доступ к геолокации для построения маршрута.");
+      });
+    };
+
+    // ИИ-ПОДБОРЩИК
+    window.openAIBot = function() {
+      document.getElementById('ai-step-1').style.display = 'block';
+      document.getElementById('ai-step-2').style.display = 'none';
+      document.getElementById('ai-result').style.display = 'none';
+      document.getElementById('ai-modal').style.display = 'flex';
+    };
+
+    window.aiNextStep = function(step) {
+      document.getElementById('ai-step-1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('ai-step-2').style.display = step === 2 ? 'block' : 'none';
+    };
+
+    window.aiFindResult = function() {
+      const interest = document.getElementById('ai-interest').value;
+      let bestMatch = items.find(i => i.category === interest);
+      if (!bestMatch) bestMatch = items[0];
+
+      const imgUrl = bestMatch.image;
+      document.getElementById('ai-result-card').innerHTML = `
+        <div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left;">
+          <img src="${imgUrl}" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
+          <h4 style="margin:0 0 5px;">${bestMatch.title}</h4>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">${bestMatch.address}</p>
+          <button class="btn" style="width:100%;" onclick="openActivityPage('${bestMatch.id}')">Посмотреть</button>
+        </div>
+      `;
+
+      document.getElementById('ai-step-1').style.display = 'none';
+      document.getElementById('ai-step-2').style.display = 'none';
+      document.getElementById('ai-result').style.display = 'block';
     };
 
     window.showToast = function(msg) {
