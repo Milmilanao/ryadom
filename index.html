@@ -165,11 +165,11 @@
         <h1>Каталог</h1>
       </div>
       
-      <!-- Бот-подборщик -->
+      <!-- ИИ Бот -->
       <div style="background: var(--pink); padding: 25px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
         <div>
           <h3 style="margin-bottom: 5px; color: var(--ink);">Не знаете, что выбрать?</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятие по интересам и возрасту.</p>
+          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет несколько вариантов по интересам.</p>
         </div>
         <button class="btn" onclick="openAIBot()">Подобрать с ИИ ↗</button>
       </div>
@@ -191,6 +191,11 @@
           <option value="today">Сегодня</option>
           <option value="tomorrow">Завтра</option>
         </select>
+
+        <select id="filter-distance" onchange="applyFilters()">
+          <option value="all">Любое расстояние</option>
+          <option value="near">Ближайшие (в 15 мин)</option>
+        </select>
       </div>
 
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
@@ -199,6 +204,15 @@
     <!-- СТРАНИЦА ЗАНЯТИЯ -->
     <div id="page-activity" class="page-content">
       <div id="activity-content"></div>
+    </div>
+
+    <!-- СТРАНИЦА БИЗНЕСА -->
+    <div id="page-business-profile" class="page-content">
+      <div class="page-head" style="padding:65px 0 35px;">
+        <span class="eyebrow">Студия</span>
+        <h1 id="business-profile-title">Название студии</h1>
+      </div>
+      <div class="card-grid" id="business-profile-grid" style="margin-bottom:80px;"></div>
     </div>
 
     <div id="page-partners" class="page-content">
@@ -273,7 +287,11 @@
           
           <form id="new-class-form">
             <div class="form-group">
-              <label>Название</label>
+              <label>Название студии (ваше имя)</label>
+              <input type="text" id="new-studio-name" required placeholder="Например, Студия Роботов">
+            </div>
+            <div class="form-group">
+              <label>Название занятия</label>
               <input type="text" id="new-title" required placeholder="Например, Робототехника">
             </div>
             
@@ -325,11 +343,6 @@
                 <label>Мест</label>
                 <input type="number" id="new-max-seats" required placeholder="10" value="10">
               </div>
-            </div>
-            
-            <div class="form-group">
-              <label>Точка на карте</label>
-              <div id="business-map-picker"></div>
             </div>
 
             <div class="modal-actions">
@@ -451,9 +464,9 @@
         </div>
         <button class="btn" onclick="aiFindResult()" style="width:100%;">Подобрать</button>
       </div>
-      <div id="ai-result" style="display:none; text-align:center;">
-        <h3 style="color:var(--terra);">Мы нашли вариант!</h3>
-        <div id="ai-result-card"></div>
+      <div id="ai-result" style="display:none;">
+        <h3 style="color:var(--terra); text-align:center; margin-bottom:15px;">Мы нашли варианты для вас:</h3>
+        <div id="ai-result-cards"></div>
         <button class="btn" onclick="closeModal('ai-modal')" style="width:100%; margin-top:15px;">Отлично</button>
       </div>
     </div>
@@ -470,11 +483,11 @@
 
     // КООРДИНАТЫ В ЖИЛЫХ КВАРТАЛАХ
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['20 дек, 11:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['20 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['21 дек, 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'},
-      {id:'sb2', title:'Шахматы', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.540], max_seats: 10, dates: ['21 дек, 16:00'], address: 'ул. Знаменские Садки, 5', desc: 'Изучаем фигуры.'},
-      {id:'sb3', title:'Творческая мастерская', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['22 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'}
+      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['20 дек, 11:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
+      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['20 дек, 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['21 дек, 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'},
+      {id:'sb2', title:'Шахматы', studio_name:'Клуб Шахмат', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords: [55.570, 37.540], max_seats: 10, dates: ['21 дек, 16:00'], address: 'ул. Знаменские Садки, 5', desc: 'Изучаем фигуры.'},
+      {id:'sb3', title:'Творческая мастерская', studio_name:'Тёплая глина', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords: [55.572, 37.545], max_seats: 8, dates: ['22 дек, 12:00'], address: 'ул. Куликовская, 6', desc: 'Рисование.'}
     ];
 
     let items = [...defaultItems];
@@ -485,6 +498,7 @@
     let currentCancelBookingId = null;
     let currentDatesArray = [];
     let currentTargetCoords = null;
+    let currentSelectedBusiness = null;
 
     // Инициализация карты каталога
     function initCatalogMap() {
@@ -513,37 +527,31 @@
         window.applyFilters();
       }
       if(tabId === 'saved') {
-        window.renderGrid('saved-grid', items.filter(a => favorites.includes(a.id)));
+        window.renderGrid('saved-grid', items.filter(a => favorites.includes(String(a.id))));
         window.loadMyBookings();
       }
       if(tabId === 'business') window.checkBusinessAuth();
       window.scrollTo(0, 0);
     };
 
-    // ФИЛЬТРЫ (С АВТООЧИСТКОЙ СТАРЫХ ДАТ)
+    // ФИЛЬТРЫ
     window.applyFilters = function() {
       const interest = document.getElementById('filter-interest').value;
       const time = document.getElementById('filter-time').value;
-      const now = new Date(); // Текущая дата
+      const distance = document.getElementById('filter-distance').value;
       
       let filtered = items.filter(i => {
-        // 1. Проверка на прошедшую дату (если дата < сегодня, не показываем)
-        // Для простоты берем первую дату из массива
-        let isPast = false;
-        if (Array.isArray(i.dates) && i.dates.length > 0) {
-           const dateStr = i.dates[0]; // "20 дек, 11:00"
-           // Грубая проверка (в реальности нужен парсер дат)
-           if (dateStr.includes('дек')) isPast = false; // Заглушка: считаем декабрьские занятия актуальными
-        }
-
         let matchInt = (interest === 'all' || i.category === interest);
-        return matchInt && !isPast;
+        let matchTime = true; // Заглушка для времени
+        let matchDist = true; // Заглушка для расстояния
+
+        return matchInt && matchTime && matchDist;
       });
       
       window.renderGrid('catalog-grid', filtered);
     };
 
-    // СТРАНИЦА ЗАНЯТИЯ (ИСПРАВЛЕНО: ПРИВЕДЕНИЕ ID К СТРОКЕ)
+    // СТРАНИЦА ЗАНЯТИЯ
     window.openActivityPage = async function(id) {
       const item = items.find(a => String(a.id) === String(id));
       if (!item) {
@@ -553,6 +561,7 @@
 
       currentClassId = String(id);
       currentTargetCoords = item.coords;
+      currentSelectedBusiness = item.studio_name;
       window.switchTab('activity');
       
       const { data: reviews } = await supabaseClient.from('reviews').select('*').eq('class_id', currentClassId).order('created_at', { ascending: false });
@@ -596,6 +605,11 @@
               <span class="category-label" style="position:static; display:inline-block; margin-bottom:15px;">${item.category}</span>
               <h1>${item.title}</h1>
               
+              <!-- Кнопка перехода на страницу бизнеса -->
+              <a href="#" onclick="openBusinessProfile('${item.studio_name}'); return false;" style="display:inline-block; margin-bottom:15px; text-decoration:underline; color:var(--terra); font-weight:600;">
+                🏢 ${item.studio_name || 'Студия'} (все занятия)
+              </a>
+
               <div class="activity-meta">
                 <span>🕒 <b>Даты:</b> ${datesStr || 'Уточняется'}</span>
                 <span>📍 <b>Адрес:</b> ${item.address || 'Уточняется'}</span>
@@ -606,13 +620,20 @@
               <button class="btn" style="width:100%; margin-bottom:10px;" onclick="tryBook('${item.id}', '${item.title}')">Записаться</button>
               <button class="btn btn-secondary" style="width:100%;" onclick="buildRouteToStudio(${item.coords[0]}, ${item.coords[1]}, '${item.title}')">Маршрут</button>
               
-              <!-- Блок для карты маршрута -->
               <div id="route-map" style="display:none; margin-top:20px;"></div>
             </div>
           </div>
         </div>
       `;
       window.scrollTo(0, 0);
+    };
+
+    // СТРАНИЦА ПРОФИЛЯ БИЗНЕСА (ВСЕ ЗАНЯТИЯ СТУДИИ)
+    window.openBusinessProfile = function(studioName) {
+      const studioItems = items.filter(i => i.studio_name === studioName);
+      document.getElementById('business-profile-title').textContent = studioName;
+      window.renderGrid('business-profile-grid', studioItems);
+      window.switchTab('business-profile');
     };
 
     window.renderGrid = async function(containerId, list) {
@@ -704,9 +725,20 @@
       e.preventDefault();
       const email = document.getElementById('auth-email').value;
       const password = document.getElementById('auth-password').value;
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      const selectedRole = document.getElementById('auth-role').value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      
       if (error) alert("Ошибка входа: " + error.message);
       else {
+        // ПРОВЕРКА РОЛИ
+        const userRole = data.user.user_metadata.role;
+        if (userRole !== selectedRole) {
+          alert(`Вы зарегистрированы как "${userRole === 'parent' ? 'Родитель' : 'Студия'}". Пожалуйста, выберите правильную роль при входе.`);
+          await supabaseClient.auth.signOut();
+          return;
+        }
+
         window.closeModal('auth-modal');
         window.showToast('Вы вошли!');
         window.checkAuthStatus();
@@ -743,11 +775,16 @@
           userNameSpan.textContent = user.email.split('@')[0];
         }
 
+        // ПРАВИЛЬНАЯ ЛОГИКА РОЛЕЙ
         if (user.user_metadata.role === 'business') {
           document.getElementById('business-auth-warning').style.display = 'none';
           document.getElementById('business-panel').style.display = 'block';
           window.loadMyBusinessClasses();
           window.loadBusinessBookingsTable(user.id);
+        } else {
+          // Если родитель, скрываем панель бизнеса, даже если он зашел во вкладку
+          document.getElementById('business-panel').style.display = 'none';
+          document.getElementById('business-auth-warning').style.display = 'block';
         }
       } else {
         logoutBtn.style.display = 'none';
@@ -876,7 +913,20 @@
         document.getElementById('review-modal').style.display = 'none';
         document.getElementById('review-form').reset();
         window.showToast('Спасибо за ваш отзыв!');
-        window.openActivityPage(classId);
+        
+        // ПОСЛЕ ОТЗЫВА ПРЕДЛАГАЕМ ЕЩЕ ЗАНЯТИЯ
+        const nextClasses = items.filter(i => String(i.id) !== String(classId)).slice(0, 2);
+        let recHtml = '<h3 style="margin-top:30px;">Рекомендуем попробовать еще:</h3><div class="card-grid" style="margin-top:15px;">';
+        recHtml += nextClasses.map(a => `
+          <article class="card" onclick="openActivityPage('${a.id}')">
+            <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
+            <h3>${a.title}</h3>
+            <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra); font-size:11px;">Подробнее ↗</span></div>
+          </article>
+        `).join('');
+        recHtml += '</div>';
+
+        document.getElementById('activity-content').innerHTML += recHtml;
       }
     });
 
@@ -984,13 +1034,14 @@
       document.getElementById('add-class-form').style.display = 'block';
     };
 
-    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ (ИСПРАВЛЕНО)
+    // РЕДАКТИРОВАНИЕ ЗАНЯТИЯ
     window.editClass = async function(id) {
       const item = items.find(i => String(i.id) === String(id));
       if (!item) return alert("Занятие не найдено в локальном списке");
       
       document.getElementById('form-title').textContent = 'Редактировать занятие';
       document.getElementById('edit-class-id').value = String(id);
+      document.getElementById('new-studio-name').value = item.studio_name || 'Моя студия';
       document.getElementById('new-title').value = item.title;
       document.getElementById('new-category').value = item.category;
       document.getElementById('new-address').value = item.address;
@@ -1018,8 +1069,6 @@
       if (!user) return alert('Войдите как студия!');
       
       const editId = document.getElementById('edit-class-id').value;
-      const lat = businessMarker ? businessMarker.getLatLng().lat : 55.560;
-      const lng = businessMarker ? businessMarker.getLng().lng : 37.535;
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
       
       let imageUrl = document.getElementById('new-image').value;
@@ -1039,7 +1088,12 @@
 
       if (!imageUrl) imageUrl = 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
 
+      // Автоматическая генерация координат для Бутово (разброс)
+      const lat = 55.560 + (Math.random() - 0.5) * 0.02;
+      const lng = 37.535 + (Math.random() - 0.5) * 0.02;
+
       const payload = {
+        studio_name: document.getElementById('new-studio-name').value,
         title: document.getElementById('new-title').value,
         category: document.getElementById('new-category').value,
         dates_array: currentDatesArray,
@@ -1075,7 +1129,8 @@
       const { data, error } = await supabaseClient.from('classes').select('*');
       if (!error && data) {
         const dbItems = data.map(c => ({
-          id: String(c.id), title: c.title, category: c.category, image: c.image_url, 
+          id: String(c.id), title: c.title, studio_name: c.studio_name || 'Студия', 
+          category: c.category, image: c.image_url, 
           price: c.price, coords: [c.lat || 55.560, c.lng || 37.535], max_seats: c.max_seats || 10,
           dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description
         }));
@@ -1133,7 +1188,7 @@
       });
     };
 
-    // ИИ-ПОДБОРЩИК
+    // ИИ-ПОДБОРЩИК (ВЫДАЕТ НЕСКОЛЬКО ВАРИАНТОВ)
     window.openAIBot = function() {
       document.getElementById('ai-step-1').style.display = 'block';
       document.getElementById('ai-step-2').style.display = 'none';
@@ -1148,19 +1203,24 @@
 
     window.aiFindResult = function() {
       const interest = document.getElementById('ai-interest').value;
-      let bestMatch = items.find(i => i.category === interest);
-      if (!bestMatch) bestMatch = items[0];
+      let matches = items.filter(i => i.category === interest).slice(0, 3); // Берем до 3-х
+      if (matches.length === 0) matches = items.slice(0, 3);
 
-      const imgUrl = bestMatch.image;
-      document.getElementById('ai-result-card').innerHTML = `
-        <div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left;">
-          <img src="${imgUrl}" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-          <h4 style="margin:0 0 5px;">${bestMatch.title}</h4>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">${bestMatch.address}</p>
-          <button class="btn" style="width:100%;" onclick="openActivityPage('${bestMatch.id}')">Посмотреть</button>
-        </div>
-      `;
+      let html = '';
+      matches.forEach(bestMatch => {
+        html += `
+          <div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left; display:flex; gap:15px; cursor:pointer;" onclick="closeModal('ai-modal'); openActivityPage('${bestMatch.id}')">
+            <img src="${bestMatch.image}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0;">
+            <div>
+              <h4 style="margin:0 0 5px;">${bestMatch.title}</h4>
+              <p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.address}</p>
+              <b style="font-size:13px;">${bestMatch.price} ₽</b>
+            </div>
+          </div>
+        `;
+      });
 
+      document.getElementById('ai-result-cards').innerHTML = html;
       document.getElementById('ai-step-1').style.display = 'none';
       document.getElementById('ai-step-2').style.display = 'none';
       document.getElementById('ai-result').style.display = 'block';
