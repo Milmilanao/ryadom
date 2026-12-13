@@ -168,7 +168,7 @@
       <div style="background: var(--pink); padding: 25px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
         <div>
           <h3 style="margin-bottom: 5px; color: var(--ink);">Не знаете, что выбрать?</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятия по интересам.</p>
+          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятия по интересам и возрасту.</p>
         </div>
         <button class="btn" onclick="openAIBot()">Подобрать с ИИ ↗</button>
       </div>
@@ -216,12 +216,28 @@
       <div class="card-grid" id="business-profile-grid" style="margin-bottom:80px;"></div>
     </div>
 
+    <!-- ДЛЯ СТУДИЙ (С ВОЗВРАЩЕННОЙ ПЛАШКОЙ) -->
     <div id="page-partners" class="page-content">
       <section style="position:relative; background:var(--pink); padding:70px 6%; margin-top:35px; border-radius:7px; overflow:hidden;">
         <span class="eyebrow">Для студий и бизнеса</span>
         <h1 style="font-size:40px; position:relative; z-index:1;">Пусть о вашей студии<br>узнают соседи.</h1>
         <p style="max-width:440px; font-size:16px;">Разместите занятия на платформе «Рядом» и получайте клиентов из соседних домов.</p>
         <a class="btn" style="margin-top:20px; position:relative; z-index:1;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
+      </section>
+      
+      <section style="display:grid; grid-template-columns:1.3fr 1fr; gap:10%; padding:50px 0 85px;">
+        <div>
+          <span class="eyebrow">Модель работы</span>
+          <h2>Почему 20% и оплата за результат?</h2>
+          <p style="font-size:15px; margin-bottom:20px;">Мы не берем денег за само размещение каталога. Вы платите комиссию только тогда, когда родитель реально оплачивает и приводит ребенка. Это выгодно вам: вы получаете клиента «под ключ».</p>
+          <p style="font-size:15px;">Почему именно 20%? Это сбалансированная ставка. Она покрывает наши затраты на маркетинг, привлечение родителей и поддержку сервиса, но при этом оставляет студиям <strong>80% выручки</strong> с каждого приведенного клиента.</p>
+        </div>
+        <div style="background:var(--sage); padding:35px; border-radius:7px;">
+          <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted);">Комиссия сервиса</span>
+          <div style="font-family:Prata,serif; font-size:86px; line-height:1.2; font-weight:400;">20<span style="font-size:45px;">%</span></div>
+          <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Стоимость занятия</span><span>1 500 ₽</span></div>
+          <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Ваша выручка</span><span>1 200 ₽</span></div>
+        </div>
       </section>
     </div>
 
@@ -302,6 +318,18 @@
               <datalist id="categories-list">
                 <option value="Глина"><option value="Рисование"><option value="Наука"><option value="Танцы"><option value="Музыка"><option value="Театр"><option value="Спорт">
               </datalist>
+            </div>
+
+            <!-- Возрастные ограничения -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+              <div class="form-group">
+                <label>Возраст от</label>
+                <input type="number" id="new-min-age" required placeholder="5" min="1" max="18">
+              </div>
+              <div class="form-group">
+                <label>Возраст до</label>
+                <input type="number" id="new-max-age" required placeholder="12" min="1" max="18">
+              </div>
             </div>
 
             <div class="form-group">
@@ -482,11 +510,10 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Тестовые данные (даты специально в будущем для тестов)
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, dates: ['2026-12-20 11:00', '2026-12-21 14:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, dates: ['2026-12-20 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, dates: ['2026-12-21 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'}
+      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, min_age: 5, max_age: 12, dates: ['2026-12-20 11:00', '2026-12-21 14:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
+      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, min_age: 6, max_age: 14, dates: ['2026-12-20 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, min_age: 4, max_age: 7, dates: ['2026-12-21 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'}
     ];
 
     let items = [...defaultItems];
@@ -498,7 +525,6 @@
     let currentDatesArray = [];
     let userLocation = null;
 
-    // Функция расчета расстояния (Haversine)
     function getDistanceInMeters(lat1, lon1, lat2, lon2) {
       const R = 6371e3;
       const φ1 = lat1 * Math.PI/180;
@@ -618,6 +644,7 @@
 
               <div style="margin-bottom:20px; font-size:14px;">
                 <div style="margin-bottom:10px;"><b>🕒 Даты:</b><br><div style="margin-top:5px;">${datesList}</div></div>
+                <div style="margin-bottom:10px;"><b>👤 Возраст:</b> ${item.min_age || 5}–${item.max_age || 12} лет</div>
                 <div><b>📍 Адрес:</b> ${item.address || 'Уточняется'}</div>
               </div>
 
@@ -652,7 +679,7 @@
           <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
           <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(String(a.id))?'♥':'♡'}</button>
           <h3>${a.title}</h3>
-          <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${datesStr} · ${a.address}</p>
+          <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${a.min_age || 5}-${a.max_age || 12} лет · ${datesStr}</p>
           ${statusHtml}
           <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra); font-size:11px;">Подробнее ↗</span></div>
         </article>
@@ -710,7 +737,6 @@
       
       if (error) alert("Ошибка входа: " + error.message);
       else {
-        // Строгая проверка роли
         const userRole = data.user.user_metadata.role;
         if (userRole !== selectedRole) {
           alert(`Вы зарегистрированы как "${userRole === 'parent' ? 'Родитель' : 'Студия'}". Выберите правильную роль.`);
@@ -730,9 +756,26 @@
       const email = document.getElementById('auth-email').value;
       const password = document.getElementById('auth-password').value;
       const role = document.getElementById('auth-role').value;
-      const { error } = await supabaseClient.auth.signUp({ email, password, options: { data: { role: role } } });
-      if (error) alert("Ошибка: " + error.message);
-      else alert('Аккаунт создан! Теперь нажмите "Войти".');
+      
+      const { data, error } = await supabaseClient.auth.signUp({ 
+        email, 
+        password, 
+        options: { data: { role: role } } 
+      });
+
+      if (error) {
+        alert("Ошибка регистрации: " + error.message);
+      } else {
+        if (data.session) {
+          // Если подтверждение почты выключено в Supabase, сессия создается сразу
+          window.closeModal('auth-modal');
+          window.showToast('Вы успешно зарегистрированы!');
+          window.checkAuthStatus();
+        } else {
+          // Если включено подтверждение почты
+          alert('Аккаунт создан! Проверьте почту для подтверждения, а затем войдите.');
+        }
+      }
     });
 
     window.checkAuthStatus = async function() {
@@ -853,7 +896,6 @@
         document.getElementById('review-form').reset();
         window.showToast('Спасибо за ваш отзыв!');
         
-        // Рекомендации после отзыва
         const nextClasses = items.filter(i => String(i.id) !== String(classId)).slice(0, 2);
         let recHtml = '<h3 style="margin-top:30px;">Рекомендуем попробовать еще:</h3><div class="card-grid" style="margin-top:15px;">';
         recHtml += nextClasses.map(a => `
@@ -948,6 +990,9 @@
       document.getElementById('new-desc').value = item.desc;
       document.getElementById('new-price').value = item.price;
       document.getElementById('new-max-seats').value = item.max_seats;
+      document.getElementById('new-min-age').value = item.min_age || 5;
+      document.getElementById('new-max-age').value = item.max_age || 12;
+      
       currentDatesArray = Array.isArray(item.dates) ? item.dates : [item.dates];
       document.getElementById('dates-list').innerHTML = currentDatesArray.map((d, i) => `<span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`).join('');
       document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
@@ -965,8 +1010,9 @@
       const editId = document.getElementById('edit-class-id').value;
       const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
       const address = document.getElementById('new-address').value;
+      const minAge = parseInt(document.getElementById('new-min-age').value) || 5;
+      const maxAge = parseInt(document.getElementById('new-max-age').value) || 12;
       
-      // Геокодинг адреса
       let lat = 55.560;
       let lng = 37.535;
       try {
@@ -998,7 +1044,8 @@
         description: document.getElementById('new-desc').value,
         image_url: imageUrl,
         price: parseInt(document.getElementById('new-price').value),
-        studio_id: user.id, lat: lat, lng: lng, max_seats: maxSeats
+        studio_id: user.id, lat: lat, lng: lng, max_seats: maxSeats,
+        min_age: minAge, max_age: maxAge
       };
 
       let error;
@@ -1021,7 +1068,8 @@
         const dbItems = data.map(c => ({
           id: String(c.id), title: c.title, studio_name: c.studio_name || 'Студия', category: c.category, image: c.image_url, 
           price: c.price, coords: [c.lat || 55.560, c.lng || 37.535], max_seats: c.max_seats || 10,
-          dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description
+          dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description,
+          min_age: c.min_age || 5, max_age: c.max_age || 12
         }));
         items = [...defaultItems, ...dbItems]; 
         window.renderGrid('featured', items.slice(0, 3));
@@ -1078,14 +1126,29 @@
     };
 
     window.aiFindResult = function() {
+      const age = parseInt(document.getElementById('ai-age').value) || 7;
       const interest = document.getElementById('ai-interest').value;
-      let matches = items.filter(i => i.category === interest).slice(0, 3);
-      if (matches.length === 0) matches = items.slice(0, 3);
+      
+      // Фильтрация по возрасту и интересам
+      let matches = items.filter(i => {
+        const matchInterest = i.category === interest;
+        const matchAge = age >= (i.min_age || 5) && age <= (i.max_age || 12);
+        return matchInterest && matchAge;
+      });
+
+      if (matches.length === 0) {
+        matches = items.filter(i => age >= (i.min_age || 5) && age <= (i.max_age || 12));
+      }
+      if (matches.length === 0) {
+        matches = items.slice(0, 3);
+      }
+      matches = matches.slice(0, 3);
+
       let html = '';
       matches.forEach(bestMatch => {
         html += `<div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left; display:flex; gap:15px; cursor:pointer;" onclick="closeModal('ai-modal'); openActivityPage('${bestMatch.id}')">
           <img src="${bestMatch.image}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0;">
-          <div><h4 style="margin:0 0 5px;">${bestMatch.title}</h4><p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.address}</p><b style="font-size:13px;">${bestMatch.price} ₽</b></div>
+          <div><h4 style="margin:0 0 5px;">${bestMatch.title}</h4><p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.min_age || 5}-${bestMatch.max_age || 12} лет · ${bestMatch.address}</p><b style="font-size:13px;">${bestMatch.price} ₽</b></div>
         </div>`;
       });
       document.getElementById('ai-result-cards').innerHTML = html;
