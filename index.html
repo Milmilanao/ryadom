@@ -5,44 +5,40 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f8f5ef">
   <title>Рядом — Разовые занятия для детей</title>
-  
   <link rel="icon" href="logo.jpeg" type="image/jpeg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap');
-    
     :root{--bg:#fbf6f3;--ink:#49363e;--muted:#796b70;--line:#e6d9dc;--pink:#efd4dc;--terra:#a3637d;--sage:#eee2e7}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
     body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif;font-size:14px;line-height:1.65}
     a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     img{display:block;width:100%;height:100%;object-fit:cover}
-    
-    .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px; position:relative; z-index:100;}
+    .header{height:98px;max-width:1440px;padding:0 5%;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px;position:relative;z-index:100;}
     .logo{font-weight:800;font-size:35px;letter-spacing:-2px;display:flex;align-items:center;line-height:1;cursor:pointer}
     .logo span{color:#b17a91}
     .logo img{width:48px;height:48px;border-radius:12px;margin-right:10px;object-fit:cover;}
     .header nav{display:flex;gap:34px;font-size:13px}
-    .header nav a{cursor:pointer;transition:color 0.2s; padding-bottom: 5px; border-bottom: 1px solid transparent;}
+    .header nav a{cursor:pointer;transition:color .2s;padding-bottom:5px;border-bottom:1px solid transparent;}
     .header nav a:hover,.header nav a.active{color:var(--terra);border-bottom:1px solid var(--terra)}
     .user-menu{display:flex;gap:15px;align-items:center;font-size:13px;}
     .user-menu b{border:1px solid var(--line);border-radius:50%;font-size:10px;width:23px;height:23px;display:grid;place-items:center;font-weight:500}
-    .btn-logout{background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline;}
-    
+    .btn-logout{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;}
     main{max-width:1440px;margin:auto;padding:0 5%}
     .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;font-weight:700;display:block;margin-bottom:24px}
-    h1,h2,h3,p{margin-top:0}h1{font-size:clamp(42px,5.2vw,74px);font-weight:500;letter-spacing:-3.5px;line-height:1.13;margin-bottom:30px}
+    h1,h2,h3,p{margin-top:0}
+    h1{font-size:clamp(42px,5.2vw,74px);font-weight:500;letter-spacing:-3.5px;line-height:1.13;margin-bottom:30px}
     h2{font-size:clamp(30px,3.1vw,44px);line-height:1.22;letter-spacing:-1.7px;font-weight:500;margin-bottom:25px}
     h3{font-size:20px;line-height:1.35;letter-spacing:-.5px;font-weight:600}
-    em{font-family:Prata,Georgia,serif;font-style:normal;font-weight:400;color:var(--terra);letter-spacing:-2px}p{color:var(--muted)}
-    
+    em{font-family:Prata,Georgia,serif;font-style:normal;font-weight:400;color:var(--terra);letter-spacing:-2px}
+    p{color:var(--muted)}
     .btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:15px 25px;background:#735263;border:1px solid #735263;color:white;border-radius:4px;font-size:13px;font-weight:600;transition:all .2s;text-decoration:none;cursor:pointer;}
     .btn:hover{background:#8c6476;transform:translateY(-2px)}
     .btn:disabled{background:#ccc;border-color:#ccc;cursor:not-allowed;transform:none;}
-    .btn-secondary{background:#fff; color:var(--ink); border:1px solid var(--line);}
+    .btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--line);}
     .text-link{border-bottom:1px solid var(--ink);padding-bottom:6px;font-size:13px;cursor:pointer;color:var(--ink)}
-    
     .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:6%;padding:60px 0 65px;align-items:center}
     .hero-copy{padding:20px 0}.hero p{font-size:16px;line-height:1.8;margin-bottom:30px}
     .hero-photo{height:560px;position:relative}
@@ -50,77 +46,54 @@
     .photo-label{position:absolute;left:25px;bottom:22px;color:white;font-size:12px;text-shadow:0 1px 10px #000}
     .photo-stamp{position:absolute;left:-48px;top:30px;background:#eedce4;border-radius:50%;width:135px;height:135px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.5;transform:rotate(-10deg)}
     .photo-stamp em{font-size:16px;letter-spacing:-.6px;color:var(--ink)}
-    
     .section{padding:80px 0}.section-title{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:20px}
     .section-title h2{margin-bottom:0}
-    
-    .catalog-filters { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); }
-    .catalog-filters select { padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; min-width: 150px; background: var(--bg); }
-    
-    #catalog-map, #route-map { height: 300px; width: 100%; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--line); z-index: 1; }
-
-    .card-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:30px}
-    .card{position:relative;min-width:0;background:#fff;padding:15px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.03); display:flex; flex-direction:column; transition: transform 0.2s; cursor:pointer;}
-    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-    .card-photo{height:240px;overflow:hidden;position:relative;border-radius:7px;background:#e5ded3;display:block; margin-bottom:15px;}
+    .catalog-filters{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:30px;background:#fff;padding:20px;border-radius:12px;border:1px solid var(--line);}
+    .catalog-filters select{padding:10px;border:1px solid var(--line);border-radius:6px;font-size:13px;min-width:150px;background:var(--bg);}
+    #catalog-map,#route-map,#business-map-picker{height:280px;width:100%;border-radius:12px;margin-bottom:15px;border:1px solid var(--line);z-index:1;}
+    .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+    .card{position:relative;min-width:0;background:#fff;padding:15px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.03);display:flex;flex-direction:column;transition:transform .2s;cursor:pointer;}
+    .card:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,0.08);}
+    .card-photo{height:240px;overflow:hidden;position:relative;border-radius:7px;background:#e5ded3;display:block;margin-bottom:15px;}
     .card-photo img{transition:transform .45s}.card:hover .card-photo img{transform:scale(1.035)}
     .category-label{position:absolute;left:15px;bottom:15px;background:#fffcf2e8;font-size:10px;padding:5px 11px;border-radius:3px}
-    .heart{position:absolute;right:24px;top:24px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#fffcf2ef;font-size:23px;line-height:1;display:grid;place-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+    .heart{position:absolute;right:24px;top:24px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#fffcf2ef;font-size:23px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
     .heart[aria-pressed=true]{color:#a34e46;background:#f4cdc4}
-    .card h3{margin:0 0 6px;font-size:20px}.card p{font-size:11px;margin-bottom:13px; flex-grow:1;}
-    
-    .seats-info{font-size:11px; font-weight:600; margin-bottom:10px; display:block; padding:4px 8px; border-radius:4px; width:fit-content;}
-    .seats-green { background: #e3f2e1; color: #3b7a35; }
-    .seats-yellow { background: #fff3cd; color: #856404; }
-    .seats-red { background: #f8d7da; color: #721c24; }
-
-    .card-foot{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center; flex-wrap:wrap; gap:10px;}
+    .card h3{margin:0 0 6px;font-size:20px}.card p{font-size:11px;margin-bottom:13px;flex-grow:1;}
+    .seats-info{font-size:11px;font-weight:600;margin-bottom:10px;display:block;padding:4px 8px;border-radius:4px;width:fit-content;}
+    .seats-green{background:#e3f2e1;color:#3b7a35}.seats-yellow{background:#fff3cd;color:#856404}.seats-red{background:#f8d7da;color:#721c24}
+    .card-foot{border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
     .card-foot strong{font-size:16px;}
-    
-    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px; overflow-y:auto;}
-    .modal{background:#fff;padding:35px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2); margin:auto;}
-    .modal h2{margin-bottom:15px; font-size:26px;}
+    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px;overflow-y:auto;}
+    .modal{background:#fff;padding:35px;border-radius:12px;max-width:500px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.2);margin:auto;}
+    .modal h2{margin-bottom:15px;font-size:26px;}
     .form-group{margin-bottom:15px;}
-    .form-group label{display:block; font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:5px; color:var(--muted);}
-    .form-group input, .form-group textarea, .form-group select{width:100%; padding:12px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;}
-    .modal-actions{display:flex; gap:10px; margin-top:25px;}
+    .form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:5px;color:var(--muted);}
+    .form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:inherit;}
+    .modal-actions{display:flex;gap:10px;margin-top:25px;}
     .modal-actions button{flex:1;}
-
-    #business-map-picker { height: 200px; width: 100%; border-radius: 8px; margin-bottom: 15px; z-index: 1; border: 1px solid var(--line);}
-    
-    .page-content{display:none;animation:fadeIn 0.3s ease}
+    .page-content{display:none;animation:fadeIn .3s ease}
     .page-content.active{display:block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    .cabinet-tabs{display:flex; gap:20px; border-bottom:1px solid var(--line); margin-bottom:30px; overflow-x: auto;}
-    .cabinet-tab{padding:10px 0; font-size:14px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); white-space: nowrap;}
-    .cabinet-tab.active{color:var(--terra); border-bottom-color:var(--terra);}
-    
-    footer{max-width:1440px;margin:auto;padding:0 5% 25px}.footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
+    .cabinet-tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:30px;overflow-x:auto;}
+    .cabinet-tab{padding:10px 0;font-size:14px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap;}
+    .cabinet-tab.active{color:var(--terra);border-bottom-color:var(--terra);}
+    footer{max-width:1440px;margin:auto;padding:0 5% 25px}
+    .footer-top{border-top:1px solid var(--line);padding:35px 0;display:flex;justify-content:space-between;align-items:start}
     .footer-bottom{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px}
-    
+    .activity-layout{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;margin-top:20px;}
     @media(max-width:950px){
-      .hero{grid-template-columns:1fr}
-      .hero-photo{height:400px}
-      .card-grid{grid-template-columns:1fr}
-      .header{height:auto; padding:15px 5%; flex-wrap:wrap; justify-content:center;}
-      .header nav {width:100%; justify-content:center; margin-top:15px; gap:15px; flex-wrap:wrap; display:flex; order: 3;}
-      .header nav a { font-size: 12px; }
-      .logo { order: 1; }
-      .user-menu { order: 2; position: absolute; right: 5%; top: 15px; }
-      
-      .activity-layout { grid-template-columns: 1fr !important; }
-      .activity-main-img { height: 300px !important; }
-      .activity-info { position: static !important; }
+      .hero{grid-template-columns:1fr}.hero-photo{height:400px}.card-grid{grid-template-columns:1fr}
+      .header{height:auto;padding:15px 5%;flex-wrap:wrap;justify-content:center;}
+      .header nav{width:100%;justify-content:center;margin-top:15px;gap:15px;flex-wrap:wrap;display:flex;order:3;}
+      .header nav a{font-size:12px}.logo{order:1}.user-menu{order:2;position:absolute;right:5%;top:15px;}
+      .activity-layout{grid-template-columns:1fr !important}.activity-main-img{height:300px !important}.activity-info{position:static !important}
     }
   </style>
 </head>
 <body>
-
   <header class="header">
-    <a class="logo" onclick="switchTab('home')">
-      <img src="logo.jpeg" alt="Логотип">
-      рядом<span>.</span>
-    </a>
+    <a class="logo" onclick="switchTab('home')"><img src="logo.jpeg" alt="Логотип">рядом<span>.</span></a>
     <nav>
       <a onclick="switchTab('home')" id="nav-home" class="active">Главная</a>
       <a onclick="switchTab('catalog')" id="nav-catalog">Каталог</a>
@@ -133,7 +106,6 @@
   </header>
 
   <main>
-    
     <div id="page-home" class="page-content active">
       <section class="hero">
         <div class="hero-copy">
@@ -148,7 +120,6 @@
           <div class="photo-stamp">Без<br><em>абонемента</em><br>на месяц</div>
         </div>
       </section>
-
       <section class="section">
         <div class="section-title">
           <div><span class="eyebrow">Выберите, что попробовать</span><h2>Чем займёмся?</h2></div>
@@ -158,23 +129,14 @@
       </section>
     </div>
 
-    <!-- КАТАЛОГ -->
     <div id="page-catalog" class="page-content">
-      <div class="page-head" style="padding:65px 0 35px;">
-        <span class="eyebrow">Все занятия</span>
-        <h1>Каталог</h1>
-      </div>
-      
-      <div style="background: var(--pink); padding: 25px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-        <div>
-          <h3 style="margin-bottom: 5px; color: var(--ink);">Не знаете, что выбрать?</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--ink); opacity: 0.8;">Наш ИИ-помощник подберет занятия по интересам и возрасту.</p>
-        </div>
+      <div class="page-head" style="padding:65px 0 35px;"><span class="eyebrow">Все занятия</span><h1>Каталог</h1></div>
+      <div style="background:var(--pink);padding:25px;border-radius:12px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+        <div><h3 style="margin-bottom:5px;color:var(--ink);">Не знаете, что выбрать?</h3>
+        <p style="margin:0;font-size:13px;color:var(--ink);opacity:.8;">Наш ИИ-помощник подберет занятия по интересам и возрасту.</p></div>
         <button class="btn" onclick="openAIBot()">Подобрать с ИИ ↗</button>
       </div>
-
       <div id="catalog-map"></div>
-
       <div class="catalog-filters">
         <select id="filter-interest" onchange="applyFilters()">
           <option value="all">Все интересы</option>
@@ -184,13 +146,11 @@
           <option value="Танцы">Танцы</option>
           <option value="Музыка">Музыка</option>
         </select>
-        
         <select id="filter-time" onchange="applyFilters()">
           <option value="all">Любое время</option>
           <option value="today">Сегодня</option>
           <option value="tomorrow">Завтра</option>
         </select>
-
         <select id="filter-distance" onchange="applyFilters()">
           <option value="all">Любая удаленность</option>
           <option value="5">Идти 5 минут</option>
@@ -198,120 +158,78 @@
           <option value="15">Идти 15 минут</option>
         </select>
       </div>
-
       <div class="card-grid" id="catalog-grid" style="margin-bottom:80px;"></div>
     </div>
 
-    <!-- СТРАНИЦА ЗАНЯТИЯ -->
-    <div id="page-activity" class="page-content">
-      <div id="activity-content"></div>
-    </div>
+    <div id="page-activity" class="page-content"><div id="activity-content"></div></div>
 
-    <!-- СТРАНИЦА БИЗНЕСА -->
     <div id="page-business-profile" class="page-content">
-      <div class="page-head" style="padding:65px 0 35px;">
-        <span class="eyebrow">Студия</span>
-        <h1 id="business-profile-title">Название студии</h1>
-      </div>
+      <div class="page-head" style="padding:65px 0 35px;"><span class="eyebrow">Студия</span><h1 id="business-profile-title">Название студии</h1></div>
       <div class="card-grid" id="business-profile-grid" style="margin-bottom:80px;"></div>
     </div>
 
-    <!-- ДЛЯ СТУДИЙ (С ВОЗВРАЩЕННОЙ ПЛАШКОЙ) -->
     <div id="page-partners" class="page-content">
-      <section style="position:relative; background:var(--pink); padding:70px 6%; margin-top:35px; border-radius:7px; overflow:hidden;">
+      <section style="position:relative;background:var(--pink);padding:70px 6%;margin-top:35px;border-radius:7px;overflow:hidden;">
         <span class="eyebrow">Для студий и бизнеса</span>
-        <h1 style="font-size:40px; position:relative; z-index:1;">Пусть о вашей студии<br>узнают соседи.</h1>
-        <p style="max-width:440px; font-size:16px;">Разместите занятия на платформе «Рядом» и получайте клиентов из соседних домов.</p>
-        <a class="btn" style="margin-top:20px; position:relative; z-index:1;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
+        <h1 style="font-size:40px;position:relative;z-index:1;">Пусть о вашей студии<br>узнают соседи.</h1>
+        <p style="max-width:440px;font-size:16px;">Разместите занятия на платформе «Рядом» и получайте клиентов из соседних домов.</p>
+        <a class="btn" style="margin-top:20px;position:relative;z-index:1;" onclick="switchTab('business')">Перейти в кабинет студии ↗</a>
       </section>
-      
-      <section style="display:grid; grid-template-columns:1.3fr 1fr; gap:10%; padding:50px 0 85px;">
+      <section style="display:grid;grid-template-columns:1.3fr 1fr;gap:10%;padding:50px 0 85px;">
         <div>
           <span class="eyebrow">Модель работы</span>
           <h2>Почему 20% и оплата за результат?</h2>
-          <p style="font-size:15px; margin-bottom:20px;">Мы не берем денег за само размещение каталога. Вы платите комиссию только тогда, когда родитель реально оплачивает и приводит ребенка. Это выгодно вам: вы получаете клиента «под ключ».</p>
-          <p style="font-size:15px;">Почему именно 20%? Это сбалансированная ставка. Она покрывает наши затраты на маркетинг, привлечение родителей и поддержку сервиса, но при этом оставляет студиям <strong>80% выручки</strong> с каждого приведенного клиента.</p>
+          <p style="font-size:15px;margin-bottom:20px;">Мы не берем денег за само размещение каталога. Вы платите комиссию только тогда, когда родитель реально оплачивает и приводит ребенка.</p>
+          <p style="font-size:15px;">20% покрывают маркетинг и поддержку сервиса, оставляя студиям <strong>80% выручки</strong>.</p>
         </div>
-        <div style="background:var(--sage); padding:35px; border-radius:7px;">
-          <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted);">Комиссия сервиса</span>
-          <div style="font-family:Prata,serif; font-size:86px; line-height:1.2; font-weight:400;">20<span style="font-size:45px;">%</span></div>
-          <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Стоимость занятия</span><span>1 500 ₽</span></div>
-          <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid #c6cdbe; font-size:11px;"><span>Ваша выручка</span><span>1 200 ₽</span></div>
+        <div style="background:var(--sage);padding:35px;border-radius:7px;">
+          <span style="font-size:12px;font-weight:600;text-transform:uppercase;color:var(--muted);">Комиссия сервиса</span>
+          <div style="font-family:Prata,serif;font-size:86px;line-height:1.2;font-weight:400;">20<span style="font-size:45px;">%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #c6cdbe;font-size:11px;"><span>Стоимость занятия</span><span>1 500 ₽</span></div>
+          <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #c6cdbe;font-size:11px;"><span>Ваша выручка</span><span>1 200 ₽</span></div>
         </div>
       </section>
     </div>
 
     <div id="page-saved" class="page-content">
-      <div class="page-head" style="padding:65px 0 35px;">
-        <span class="eyebrow">Личный кабинет</span>
-        <h1>Мой выбор</h1>
-      </div>
-      
+      <div class="page-head" style="padding:65px 0 35px;"><span class="eyebrow">Личный кабинет</span><h1>Мой выбор</h1></div>
       <div class="cabinet-tabs">
-        <div class="cabinet-tab active" onclick="switchCabinetTab('bookings', this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
-        <div class="cabinet-tab" onclick="switchCabinetTab('favs', this)">Избранное (<span id="tab-favs-count">0</span>)</div>
+        <div class="cabinet-tab active" onclick="switchCabinetTab('bookings',this)">Мои записи (<span id="tab-bookings-count">0</span>)</div>
+        <div class="cabinet-tab" onclick="switchCabinetTab('favs',this)">Избранное (<span id="tab-favs-count">0</span>)</div>
       </div>
-
-      <div id="cabinet-bookings" style="margin-bottom:80px;">
-        <div id="my-bookings-list"></div>
-      </div>
-      
-      <div id="cabinet-favs" style="display:none; margin-bottom:80px;">
-        <div class="card-grid" id="saved-grid"></div>
-      </div>
+      <div id="cabinet-bookings" style="margin-bottom:80px;"><div id="my-bookings-list"></div></div>
+      <div id="cabinet-favs" style="display:none;margin-bottom:80px;"><div class="card-grid" id="saved-grid"></div></div>
     </div>
 
-    <!-- КАБИНЕТ БИЗНЕСА -->
     <div id="page-business" class="page-content">
-      <div class="page-head" style="padding:65px 0 35px;">
-        <span class="eyebrow">Кабинет партнера</span>
-        <h1>Управление студией</h1>
+      <div class="page-head" style="padding:65px 0 35px;"><span class="eyebrow">Кабинет партнера</span><h1>Управление студией</h1></div>
+      <div id="business-auth-warning" style="background:#fff;padding:30px;border-radius:12px;border:1px solid var(--line);margin-bottom:80px;">
+        <p>Пожалуйста, <a href="#" onclick="openAuthModal()" style="color:var(--terra);text-decoration:underline;">войдите или зарегистрируйтесь</a> как студия.</p>
       </div>
-
-      <div id="business-auth-warning" style="background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 80px;">
-        <p>Пожалуйста, <a href="#" onclick="openAuthModal()" style="color: var(--terra); text-decoration: underline;">войдите или зарегистрируйтесь</a> как студия, чтобы добавлять занятия.</p>
-      </div>
-
-      <div id="business-panel" style="display: none; margin-bottom: 80px;">
-        
-        <div style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); margin-bottom:30px;">
+      <div id="business-panel" style="display:none;margin-bottom:80px;">
+        <div style="background:#fff;padding:30px;border-radius:12px;border:1px solid var(--line);margin-bottom:30px;">
           <h3 style="margin-bottom:20px;">📊 База данных записей</h3>
-          <div style="overflow-x: auto;">
-            <table style="width:100%; border-collapse: collapse; font-size:13px;" id="bookings-table">
-              <thead>
-                <tr style="border-bottom: 2px solid var(--line); text-align:left;">
-                  <th style="padding:10px;">Занятие</th>
-                  <th style="padding:10px;">Ребенок</th>
-                  <th style="padding:10px;">Дата записи</th>
-                  <th style="padding:10px;">Статус</th>
-                </tr>
-              </thead>
-              <tbody id="bookings-table-body">
-                <tr><td colspan="4" style="padding:15px; text-align:center; color:var(--muted);">Загрузка...</td></tr>
-              </tbody>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr style="border-bottom:2px solid var(--line);text-align:left;">
+                <th style="padding:10px;">Занятие</th><th style="padding:10px;">Ребенок</th><th style="padding:10px;">Дата записи</th><th style="padding:10px;">Статус</th>
+              </tr></thead>
+              <tbody id="bookings-table-body"><tr><td colspan="4" style="padding:15px;text-align:center;color:var(--muted);">Загрузка...</td></tr></tbody>
             </table>
           </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-          <h2 style="margin: 0;">Мои занятия</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="margin:0;">Мои занятия</h2>
           <button class="btn" onclick="openClassForm()">+ Добавить занятие</button>
         </div>
 
-        <div id="add-class-form" style="display: none; background: #fff; padding: 30px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 30px;">
+        <div id="add-class-form" style="display:none;background:#fff;padding:30px;border-radius:12px;border:1px solid var(--line);margin-bottom:30px;">
           <h3 id="form-title">Новое занятие</h3>
           <input type="hidden" id="edit-class-id" value="">
-          
           <form id="new-class-form">
-            <div class="form-group">
-              <label>Название студии</label>
-              <input type="text" id="new-studio-name" required placeholder="Например, Студия Роботов">
-            </div>
-            <div class="form-group">
-              <label>Название занятия</label>
-              <input type="text" id="new-title" required placeholder="Например, Робототехника">
-            </div>
-            
+            <div class="form-group"><label>Название студии</label><input type="text" id="new-studio-name" required placeholder="Например, Студия Роботов"></div>
+            <div class="form-group"><label>Название занятия</label><input type="text" id="new-title" required placeholder="Например, Робототехника"></div>
             <div class="form-group">
               <label>Категория</label>
               <input type="text" id="new-category" list="categories-list" required placeholder="Начните вводить...">
@@ -319,61 +237,38 @@
                 <option value="Глина"><option value="Рисование"><option value="Наука"><option value="Танцы"><option value="Музыка"><option value="Театр"><option value="Спорт">
               </datalist>
             </div>
-
-            <!-- Возрастные ограничения -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-              <div class="form-group">
-                <label>Возраст от</label>
-                <input type="number" id="new-min-age" required placeholder="5" min="1" max="18">
-              </div>
-              <div class="form-group">
-                <label>Возраст до</label>
-                <input type="number" id="new-max-age" required placeholder="12" min="1" max="18">
-              </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+              <div class="form-group"><label>Возраст от</label><input type="number" id="new-min-age" required placeholder="5" min="1" max="18"></div>
+              <div class="form-group"><label>Возраст до</label><input type="number" id="new-max-age" required placeholder="12" min="1" max="18"></div>
             </div>
-
             <div class="form-group">
               <label>Даты проведения (добавьте дату и нажмите +)</label>
-              <div style="display:flex; gap:10px; margin-bottom:10px;">
+              <div style="display:flex;gap:10px;margin-bottom:10px;">
                 <input type="date" id="new-date" style="flex:1;">
                 <input type="time" id="new-time" style="flex:1;">
                 <button type="button" class="btn" style="padding:10px 15px;" onclick="addDateToList()">+</button>
               </div>
-              <div id="dates-list" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+              <div id="dates-list" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
               <input type="hidden" id="dates-hidden" required>
             </div>
 
             <div class="form-group">
-              <label>Адрес (координаты определятся автоматически)</label>
-              <input type="text" id="new-address" required placeholder="ул. Грина, 11">
-            </div>
-
-            <div class="form-group">
-              <label>Подробное описание</label>
-              <textarea id="new-desc" required rows="3" placeholder="Что будет на занятии..."></textarea>
-            </div>
-
-            <div class="form-group">
-              <label>Ссылка на фото (URL)</label>
-              <input type="url" id="new-image" placeholder="https://...">
-            </div>
-            
-            <div class="form-group">
-              <label>Или загрузите фото</label>
-              <input type="file" id="new-class-photo" accept="image/*" style="border: none; padding: 0;">
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-              <div class="form-group">
-                <label>Цена (₽)</label>
-                <input type="number" id="new-price" required placeholder="1000">
+              <label>Адрес в Бутово/Москве (город, улица, дом)</label>
+              <div style="display:flex;gap:10px;margin-bottom:8px;">
+                <input type="text" id="new-address" required placeholder="Москва, ул. Грина, 11" style="flex:1;">
+                <button type="button" class="btn btn-secondary" onclick="locateAddressOnMap()">Найти на карте</button>
               </div>
-              <div class="form-group">
-                <label>Мест</label>
-                <input type="number" id="new-max-seats" required placeholder="10" value="10">
-              </div>
+              <div id="geo-status" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Нажмите «Найти на карте» или кликните по карте вручную.</div>
+              <div id="business-map-picker"></div>
             </div>
 
+            <div class="form-group"><label>Подробное описание</label><textarea id="new-desc" required rows="3" placeholder="Что будет на занятии..."></textarea></div>
+            <div class="form-group"><label>Ссылка на фото (URL)</label><input type="url" id="new-image" placeholder="https://..."></div>
+            <div class="form-group"><label>Или загрузите фото</label><input type="file" id="new-class-photo" accept="image/*" style="border:none;padding:0;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+              <div class="form-group"><label>Цена (₽)</label><input type="number" id="new-price" required placeholder="1000"></div>
+              <div class="form-group"><label>Мест</label><input type="number" id="new-max-seats" required placeholder="10" value="10"></div>
+            </div>
             <div class="modal-actions">
               <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-class-form').style.display='none'">Отмена</button>
               <button type="submit" class="btn" id="submit-class-btn">Опубликовать</button>
@@ -384,7 +279,6 @@
         <div id="my-classes-list"></div>
       </div>
     </div>
-
   </main>
 
   <footer>
@@ -399,7 +293,7 @@
   <div class="modal-overlay" id="booking-modal">
     <div class="modal">
       <h2>Запись на занятие</h2>
-      <p id="modal-class-title" style="color:var(--terra); font-weight:600; font-size:15px;"></p>
+      <p id="modal-class-title" style="color:var(--terra);font-weight:600;font-size:15px;"></p>
       <form id="booking-form">
         <div class="form-group"><label>Имя ребёнка</label><input type="text" id="child-name" required></div>
         <div class="form-group"><label>Возраст ребёнка</label><input type="number" id="child-age" required min="3" max="16"></div>
@@ -415,9 +309,9 @@
   <div class="modal-overlay" id="cancel-modal">
     <div class="modal">
       <h2>Отмена записи</h2>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">Укажите причину отмены.</p>
       <form id="cancel-form">
         <div class="form-group">
+          <label>Причина отмены</label>
           <select id="cancel-reason" required>
             <option value="">Выберите причину</option>
             <option value="Дорого">Слишком дорого</option>
@@ -437,7 +331,7 @@
   <div class="modal-overlay" id="auth-modal">
     <div class="modal">
       <h2>Вход или регистрация</h2>
-      <div id="auth-message" style="color: var(--terra); margin-bottom: 15px; font-size: 13px; font-weight: 600;"></div>
+      <div id="auth-message" style="color:var(--terra);margin-bottom:15px;font-size:13px;font-weight:600;"></div>
       <form id="auth-form">
         <div class="form-group"><label>Email</label><input type="email" id="auth-email" required></div>
         <div class="form-group"><label>Пароль</label><input type="password" id="auth-password" required></div>
@@ -448,7 +342,7 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" onclick="closeModal('auth-modal')">Отмена</button>
           <button type="button" class="btn" id="login-btn">Войти</button>
-          <button type="button" class="btn" style="background: var(--sage); color: var(--ink);" id="register-btn">Регистрация</button>
+          <button type="button" class="btn" style="background:var(--sage);color:var(--ink);" id="register-btn">Регистрация</button>
         </div>
       </form>
     </div>
@@ -457,10 +351,9 @@
   <div class="modal-overlay" id="review-modal">
     <div class="modal">
       <h2>Оставить отзыв</h2>
-      <p id="review-class-title" style="color:var(--terra); font-weight:600; font-size:15px;"></p>
+      <p id="review-class-title" style="color:var(--terra);font-weight:600;font-size:15px;"></p>
       <form id="review-form">
-        <div class="form-group">
-          <label>Оценка</label>
+        <div class="form-group"><label>Оценка</label>
           <select id="review-rating" required><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
         </div>
         <div class="form-group"><label>Ваш отзыв</label><textarea id="review-text" required rows="3"></textarea></div>
@@ -473,7 +366,6 @@
     </div>
   </div>
 
-  <!-- ИИ Бот -->
   <div class="modal-overlay" id="ai-modal">
     <div class="modal">
       <h2>ИИ-подбор занятия</h2>
@@ -482,8 +374,7 @@
         <button class="btn" onclick="aiNextStep(2)" style="width:100%;">Далее</button>
       </div>
       <div id="ai-step-2" style="display:none;">
-        <div class="form-group">
-          <label>Что интереснее?</label>
+        <div class="form-group"><label>Что интереснее?</label>
           <select id="ai-interest">
             <option value="Рисование">Рисовать / Лепить</option>
             <option value="Спорт">Спорт</option>
@@ -494,9 +385,9 @@
         <button class="btn" onclick="aiFindResult()" style="width:100%;">Подобрать</button>
       </div>
       <div id="ai-result" style="display:none;">
-        <h3 style="color:var(--terra); text-align:center; margin-bottom:15px;">Мы нашли варианты для вас:</h3>
+        <h3 style="color:var(--terra);text-align:center;margin-bottom:15px;">Мы нашли варианты для вас:</h3>
         <div id="ai-result-cards"></div>
-        <button class="btn" onclick="closeModal('ai-modal')" style="width:100%; margin-top:15px;">Отлично</button>
+        <button class="btn" onclick="closeModal('ai-modal')" style="width:100%;margin-top:15px;">Отлично</button>
       </div>
     </div>
   </div>
@@ -504,692 +395,685 @@
   <div id="toast" style="position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;padding:12px 22px;font-size:12px;border-radius:5px;opacity:0;pointer-events:none;transition:all .2s;z-index:1100;"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
   <script>
     const SUPABASE_URL = 'https://cuvuapzokkxqygehchzz.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA'; 
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN1dnVhcHpva2t4cXlnZWhjaHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjI5NzksImV4cCI6MjExMDU5ODk3OX0.8Chno32LvaZJNovUyoHVX7lqgQDmfM7W9ybsVbSgNsA';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    function dateStr(daysAhead, time){
+      const d = new Date(); d.setDate(d.getDate()+daysAhead);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const dd = String(d.getDate()).padStart(2,'0');
+      return `${yyyy}-${mm}-${dd} ${time}`;
+    }
+    function parseDT(s){
+      if(!s) return null;
+      const d = new Date(String(s).replace(' ','T'));
+      return isNaN(d.getTime()) ? null : d;
+    }
+
     const defaultItems = [
-      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords: [55.568, 37.538], max_seats: 5, min_age: 5, max_age: 12, dates: ['2026-12-20 11:00', '2026-12-21 14:00'], address: 'ул. Старокачаловская, 3', desc: 'Слепим чашку.'},
-      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords: [55.542, 37.530], max_seats: 8, min_age: 6, max_age: 14, dates: ['2026-12-20 14:00'], address: 'ул. Адмирала Лазарева, 63', desc: 'Картина акрилом.'},
-      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords: [55.566, 37.535], max_seats: 6, min_age: 4, max_age: 7, dates: ['2026-12-21 17:00'], address: 'ул. Грина, 11', desc: 'Изучаем язык.'}
+      {id:'clay', title:'Своя первая чашка', studio_name:'Тёплая глина', category:'Глина', image:'pottery.jpeg', price:1200, coords:[55.5657,37.5456], max_seats:5, min_age:5, max_age:12, dates:[dateStr(0,'18:00'), dateStr(1,'11:00')], address:'Москва, ул. Старокачаловская, 3', desc:'Слепим чашку и украсим её.'},
+      {id:'color', title:'Рисуем большую картину', studio_name:'Арт-пространство', category:'Рисование', image:'painting.jpg', price:800, coords:[55.5418,37.5328], max_seats:8, min_age:6, max_age:14, dates:[dateStr(1,'14:00')], address:'Москва, ул. Адмирала Лазарева, 63', desc:'Картина акрилом.'},
+      {id:'sb1', title:'Английский для малышей', studio_name:'Лингва', category:'Наука', image:'https://images.unsplash.com/photo-1544717302-de2939b7ef71?auto=format&fit=crop&w=600&q=80', price:900, coords:[55.5662,37.5372], max_seats:6, min_age:4, max_age:7, dates:[dateStr(1,'17:00')], address:'Москва, ул. Грина, 11', desc:'Изучаем язык в игровой форме.'},
+      {id:'sb2', title:'Шахматы', studio_name:'Клуб Шахмат', category:'Наука', image:'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80', price:500, coords:[55.5633,37.5313], max_seats:10, min_age:6, max_age:12, dates:[dateStr(2,'16:00')], address:'Москва, ул. Знаменские Садки, 5', desc:'Изучаем фигуры и тактики.'},
+      {id:'sb3', title:'Творческая мастерская', studio_name:'Тёплая глина', category:'Рисование', image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80', price:750, coords:[55.5716,37.5452], max_seats:8, min_age:5, max_age:10, dates:[dateStr(2,'12:00')], address:'Москва, ул. Куликовская, 6', desc:'Разные техники рисования.'},
+      {id:'sb4', title:'Ритмика и танцы', studio_name:'Студия Ритм', category:'Танцы', image:'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=600&q=80', price:600, coords:[55.5408,37.5530], max_seats:12, min_age:4, max_age:9, dates:[dateStr(1,'18:00')], address:'Москва, ул. Скобелевская, 21', desc:'Развиваем координацию.'},
+      {id:'sb5', title:'Робототехника', studio_name:'РобоБутово', category:'Наука', image:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80', price:1400, coords:[55.5383,37.5448], max_seats:5, min_age:7, max_age:13, dates:[dateStr(2,'17:00')], address:'Москва, ул. Изюмская, 39', desc:'Сборка и программирование роботов.'}
     ];
 
-    let items = [...defaultItems];
-    let favorites = JSON.parse(localStorage.getItem('ryadom-favorites') || '[]');
-    let currentClassId = null;
-    let map, businessMap, businessMarker, catalogMap;
-    let currentUserProfile = null;
-    let currentCancelBookingId = null;
-    let currentDatesArray = [];
-    let userLocation = null;
+    let items=[...defaultItems];
+    let favorites=JSON.parse(localStorage.getItem('ryadom-favorites')||'[]');
+    let currentClassId=null;
+    let catalogMap, businessMap, businessMarker, routeMapInstance;
+    let currentUserProfile=null;
+    let currentCancelBookingId=null;
+    let currentDatesArray=[];
+    let userLocation=null;
 
-    function getDistanceInMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371e3;
-      const φ1 = lat1 * Math.PI/180;
-      const φ2 = lat2 * Math.PI/180;
-      const Δφ = (lat2-lat1) * Math.PI/180;
-      const Δλ = (lon2-lon1) * Math.PI/180;
-      const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ/2) * Math.sin(Δλ/2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-      return R * c;
+    function getDistanceInMeters(lat1,lon1,lat2,lon2){
+      const R=6371e3, φ1=lat1*Math.PI/180, φ2=lat2*Math.PI/180;
+      const Δφ=(lat2-lat1)*Math.PI/180, Δλ=(lon2-lon1)*Math.PI/180;
+      const a=Math.sin(Δφ/2)**2+Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+      return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
     }
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(pos => { userLocation = [pos.coords.latitude, pos.coords.longitude]; });
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(pos=>{ userLocation=[pos.coords.latitude,pos.coords.longitude]; });
     }
 
-    function initCatalogMap() {
-      if (catalogMap) return;
-      catalogMap = L.map('catalog-map').setView([55.560, 37.535], 12);
+    function initCatalogMap(){
+      if(catalogMap) return;
+      catalogMap=L.map('catalog-map').setView([55.555,37.540],12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(catalogMap);
-      items.forEach(item => { L.marker(item.coords).addTo(catalogMap).bindPopup(`<b>${item.title}</b><br>${item.price} ₽`); });
+      items.forEach(item=>{
+        if(item.coords) L.marker(item.coords).addTo(catalogMap).bindPopup(`<b>${item.title}</b><br>${item.price} ₽`);
+      });
     }
 
-    window.switchTab = async function(tabId) {
-      if (tabId === 'saved') {
-        const { data: { user } } = await supabaseClient.auth.getUser();
-        if (!user) { window.openAuthModal(); return; }
+    window.switchTab=async function(tabId){
+      if(tabId==='saved'){
+        const {data:{user}}=await supabaseClient.auth.getUser();
+        if(!user){ window.openAuthModal(); return; }
       }
-
-      document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
-      document.getElementById('page-' + tabId).classList.add('active');
-      document.querySelectorAll('.header nav a').forEach(el => el.classList.remove('active'));
-      if(document.getElementById('nav-' + tabId)) document.getElementById('nav-' + tabId).classList.add('active');
-
-      if(tabId === 'catalog') { if (!catalogMap) setTimeout(initCatalogMap, 100); window.applyFilters(); }
-      if(tabId === 'saved') { window.renderGrid('saved-grid', items.filter(a => favorites.includes(String(a.id)))); window.loadMyBookings(); }
-      if(tabId === 'business') window.checkBusinessAuth();
-      window.scrollTo(0, 0);
+      document.querySelectorAll('.page-content').forEach(el=>el.classList.remove('active'));
+      document.getElementById('page-'+tabId).classList.add('active');
+      document.querySelectorAll('.header nav a').forEach(el=>el.classList.remove('active'));
+      if(document.getElementById('nav-'+tabId)) document.getElementById('nav-'+tabId).classList.add('active');
+      if(tabId==='catalog'){ if(!catalogMap) setTimeout(initCatalogMap,100); window.applyFilters(); }
+      if(tabId==='saved'){ window.renderGrid('saved-grid', items.filter(a=>favorites.includes(String(a.id)))); window.loadMyBookings(); }
+      if(tabId==='business') window.checkBusinessAuth();
+      window.scrollTo(0,0);
     };
 
-    window.applyFilters = function() {
-      const interest = document.getElementById('filter-interest').value;
-      const time = document.getElementById('filter-time').value;
-      const distance = document.getElementById('filter-distance').value;
-      
-      const today = new Date();
-      today.setHours(0,0,0,0);
-      const tomorrow = new Date(today);
-      tomorrow.setDate(tomorrow.getDate() + 1);
+    window.applyFilters=function(){
+      const interest=document.getElementById('filter-interest').value;
+      const time=document.getElementById('filter-time').value;
+      const distance=document.getElementById('filter-distance').value;
+      const today=new Date(); today.setHours(0,0,0,0);
+      const tomorrow=new Date(today); tomorrow.setDate(tomorrow.getDate()+1);
 
-      let filtered = items.filter(i => {
-        let matchInt = (interest === 'all' || i.category === interest);
-        let matchTime = false;
+      let filtered=items.filter(i=>{
+        // Только будущие занятия (у которых есть хотя бы одна дата >= сегодня)
+        const futureDates=(Array.isArray(i.dates)?i.dates:[i.dates]).map(parseDT).filter(Boolean).filter(d=>d>=today);
+        if(futureDates.length===0) return false;
 
-        if (time === 'all') { matchTime = true; } 
-        else if (Array.isArray(i.dates)) {
-          matchTime = i.dates.some(dateStr => {
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return false;
-            if (time === 'today') return d >= today && d < tomorrow;
-            if (time === 'tomorrow') {
-              const dayAfter = new Date(tomorrow);
-              dayAfter.setDate(dayAfter.getDate() + 1);
-              return d >= tomorrow && d < dayAfter;
-            }
-            return false;
-          });
-        }
+        const matchInt=(interest==='all' || i.category===interest);
+        let matchTime=true;
+        if(time==='today') matchTime=futureDates.some(d=>d>=today && d<tomorrow);
+        if(time==='tomorrow'){ const da=new Date(tomorrow); da.setDate(da.getDate()+1); matchTime=futureDates.some(d=>d>=tomorrow && d<da); }
 
-        let matchDist = true;
-        if (distance !== 'all' && userLocation) {
-          const distMeters = getDistanceInMeters(userLocation[0], userLocation[1], i.coords[0], i.coords[1]);
-          const maxDist = parseInt(distance) * 80; // ~80м в минуту
-          matchDist = distMeters <= maxDist;
+        let matchDist=true;
+        if(distance!=='all'){
+          if(!userLocation) return false;
+          const dist=getDistanceInMeters(userLocation[0],userLocation[1],i.coords[0],i.coords[1]);
+          matchDist=dist<=parseInt(distance)*80; // 5 мин ~400м, 10 ~800м, 15 ~1200м
         }
         return matchInt && matchTime && matchDist;
       });
-      window.renderGrid('catalog-grid', filtered);
+      window.renderGrid('catalog-grid',filtered);
     };
 
-    window.openActivityPage = async function(id) {
-      const item = items.find(a => String(a.id) === String(id));
-      if (!item) return window.showToast('Занятие не найдено');
-
-      currentClassId = String(id);
+    window.openActivityPage=async function(id){
+      const item=items.find(a=>String(a.id)===String(id));
+      if(!item) return window.showToast('Занятие не найдено');
+      currentClassId=String(id);
       window.switchTab('activity');
-      
-      const { data: reviews } = await supabaseClient.from('reviews').select('*').eq('class_id', currentClassId).order('created_at', { ascending: false });
-      let reviewsHtml = reviews && reviews.length > 0 ? reviews.map(r => `
-        <div style="background:var(--bg); padding:20px; border-radius:8px; margin-bottom:15px;">
-          <div style="color:#e6b800; font-size:14px; margin-bottom:5px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-          <p style="font-size:13px; margin-bottom:10px;">«${r.review_text}»</p>
-        </div>
-      `).join('') : '<p style="font-size:13px; color:var(--muted);">Пока нет отзывов.</p>';
+      const {data:reviews}=await supabaseClient.from('reviews').select('*').eq('class_id',currentClassId).order('created_at',{ascending:false});
+      let reviewsHtml=reviews&&reviews.length?reviews.map(r=>{
+        const av=r.avatar_url||`https://api.dicebear.com/7.x/bottts/svg?seed=${r.parent_name}`;
+        const ph=r.review_image_url?`<img src="${r.review_image_url}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:10px;">`:'';
+        return `<div style="background:var(--bg);padding:20px;border-radius:8px;margin-bottom:15px;">
+          <div style="color:#e6b800;font-size:14px;margin-bottom:5px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          <p style="font-size:13px;margin-bottom:10px;">«${r.review_text}»</p>${ph}
+          <div style="display:flex;align-items:center;gap:10px;margin-top:10px;"><img src="${av}" style="width:30px;height:30px;border-radius:50%;"><span style="font-size:12px;font-weight:600;">${r.parent_name||'Аноним'}</span></div>
+        </div>`;
+      }).join(''):'<p style="font-size:13px;color:var(--muted);">Пока нет отзывов.</p>';
 
-      const imgUrl = item.image;
-      const datesList = Array.isArray(item.dates) ? item.dates.map(d => `<span style="display:inline-block; background:var(--bg); padding:5px 10px; border-radius:20px; font-size:12px; margin-bottom:5px;">${d}</span>`).join(' ') : item.dates;
-      
-      document.getElementById('activity-content').innerHTML = `
-        <div style="padding: 20px 0;">
-          <button class="text-link" onclick="switchTab('catalog')" style="background:none; border:none; margin-bottom:20px;">← Назад</button>
+      const datesList=(Array.isArray(item.dates)?item.dates:[item.dates]).map(d=>`<span style="display:inline-block;background:var(--bg);padding:5px 10px;border-radius:20px;font-size:12px;margin:0 5px 5px 0;">${d}</span>`).join(' ');
+      document.getElementById('activity-content').innerHTML=`
+        <div style="padding:20px 0;">
+          <button class="text-link" onclick="switchTab('catalog')" style="background:none;border:none;margin-bottom:20px;">← Назад</button>
           <div class="activity-layout">
-            <div class="activity-photo-block">
-              <div class="activity-main-img" style="height:400px; border-radius:12px; overflow:hidden; margin-bottom:20px;"><img src="${imgUrl}"></div>
-              <h3 style="margin-top:30px;">Подробнее о занятии</h3>
-              <p style="font-size:15px; line-height:1.8;">${item.desc || 'Описание пока не добавлено.'}</p>
+            <div>
+              <div class="activity-main-img" style="height:400px;border-radius:12px;overflow:hidden;margin-bottom:20px;"><img src="${item.image}"></div>
+              <h3>Подробнее о занятии</h3>
+              <p style="font-size:15px;line-height:1.8;">${item.desc||''}</p>
               <h3 style="margin-top:40px;">Отзывы родителей</h3>
               <div style="margin-top:15px;">${reviewsHtml}</div>
             </div>
-            
-            <div class="activity-info" style="background:#fff; padding:30px; border-radius:12px; border:1px solid var(--line); height:fit-content; position:sticky; top:120px;">
-              <span class="category-label" style="position:static; display:inline-block; margin-bottom:15px;">${item.category}</span>
-              <h1 style="font-size:32px; margin-bottom:15px;">${item.title}</h1>
-              
-              <a href="#" onclick="openBusinessProfile('${item.studio_name}'); return false;" style="display:inline-block; margin-bottom:15px; text-decoration:underline; color:var(--terra); font-weight:600;">
-                🏢 ${item.studio_name || 'Студия'} (все занятия)
-              </a>
-
-              <div style="margin-bottom:20px; font-size:14px;">
-                <div style="margin-bottom:10px;"><b>🕒 Даты:</b><br><div style="margin-top:5px;">${datesList}</div></div>
-                <div style="margin-bottom:10px;"><b>👤 Возраст:</b> ${item.min_age || 5}–${item.max_age || 12} лет</div>
-                <div><b>📍 Адрес:</b> ${item.address || 'Уточняется'}</div>
+            <div class="activity-info" style="background:#fff;padding:30px;border-radius:12px;border:1px solid var(--line);height:fit-content;position:sticky;top:120px;">
+              <span class="category-label" style="position:static;display:inline-block;margin-bottom:15px;">${item.category}</span>
+              <h1 style="font-size:32px;margin-bottom:15px;">${item.title}</h1>
+              <a href="#" onclick="openBusinessProfile('${item.studio_name||'Студия'}');return false;" style="display:inline-block;margin-bottom:15px;text-decoration:underline;color:var(--terra);font-weight:600;">🏢 ${item.studio_name||'Студия'} (все занятия)</a>
+              <div style="margin-bottom:20px;font-size:14px;">
+                <div style="margin-bottom:10px;"><b>🕒 Даты:</b><br>${datesList}</div>
+                <div style="margin-bottom:10px;"><b>👤 Возраст:</b> ${item.min_age||5}–${item.max_age||12} лет</div>
+                <div><b>📍 Адрес:</b> ${item.address||'Уточняется'}</div>
               </div>
-
-              <div style="font-size:24px; font-weight:800; margin-bottom:20px;">${item.price} ₽</div>
-              
-              <button class="btn" style="width:100%; margin-bottom:10px;" onclick="tryBook('${item.id}', '${item.title}')">Записаться</button>
-              <button class="btn btn-secondary" style="width:100%;" onclick="buildRouteToStudio(${item.coords[0]}, ${item.coords[1]}, '${item.title}')">Маршрут</button>
-              <div id="route-map" style="display:none; margin-top:20px;"></div>
+              <div style="font-size:24px;font-weight:800;margin-bottom:20px;">${item.price} ₽</div>
+              <button class="btn" style="width:100%;margin-bottom:10px;" onclick="tryBook('${item.id}','${item.title.replace(/'/g,"\\'")}')">Записаться</button>
+              <button class="btn btn-secondary" style="width:100%;" onclick="buildRouteToStudio(${item.coords[0]},${item.coords[1]},'${item.title.replace(/'/g,"\\'")}')">Маршрут</button>
+              <div id="route-map" style="display:none;margin-top:20px;"></div>
             </div>
           </div>
-        </div>
-      `;
-      window.scrollTo(0, 0);
+        </div>`;
+      window.scrollTo(0,0);
     };
 
-    window.openBusinessProfile = function(studioName) {
-      const studioItems = items.filter(i => i.studio_name === studioName);
-      document.getElementById('business-profile-title').textContent = studioName;
-      window.renderGrid('business-profile-grid', studioItems);
+    window.openBusinessProfile=function(studioName){
+      const studioItems=items.filter(i=>i.studio_name===studioName);
+      document.getElementById('business-profile-title').textContent=studioName;
+      window.renderGrid('business-profile-grid',studioItems);
       window.switchTab('business-profile');
     };
 
-    window.renderGrid = async function(containerId, list) {
-      const { data: allBookings } = await supabaseClient.from('ryadom').select('class_id').eq('status', 'active');
-      const html = list.map(a => {
-        const bookedCount = allBookings ? allBookings.filter(b => String(b.class_id) === String(a.id)).length : 0;
-        const seatsLeft = (a.max_seats || 10) - bookedCount;
-        let statusHtml = seatsLeft <= 0 ? `<span class="seats-info seats-red">Мест нет</span>` : (seatsLeft <= 2 ? `<span class="seats-info seats-yellow">Осталось: ${seatsLeft}</span>` : `<span class="seats-info seats-green">Свободно: ${seatsLeft}</span>`);
-        const datesStr = Array.isArray(a.dates) ? a.dates[0] : a.dates;
-        return `
-        <article class="card" onclick="openActivityPage('${a.id}')">
+    window.renderGrid=async function(containerId,list){
+      const {data:allBookings}=await supabaseClient.from('ryadom').select('class_id').eq('status','active');
+      const html=list.map(a=>{
+        const bookedCount=allBookings?allBookings.filter(b=>String(b.class_id)===String(a.id)).length:0;
+        const seatsLeft=(a.max_seats||10)-bookedCount;
+        const statusHtml=seatsLeft<=0?`<span class="seats-info seats-red">Мест нет</span>`:(seatsLeft<=2?`<span class="seats-info seats-yellow">Осталось: ${seatsLeft}</span>`:`<span class="seats-info seats-green">Свободно: ${seatsLeft}</span>`);
+        const datesArr=(Array.isArray(a.dates)?a.dates:[a.dates]).filter(Boolean);
+        const nextDate=datesArr[0]||'';
+        return `<article class="card" onclick="openActivityPage('${a.id}')">
           <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
-          <button class="heart" onclick="event.stopPropagation(); toggleFavorite(this, '${a.id}')">${favorites.includes(String(a.id))?'♥':'♡'}</button>
+          <button class="heart" onclick="event.stopPropagation();toggleFavorite(this,'${a.id}')">${favorites.includes(String(a.id))?'♥':'♡'}</button>
           <h3>${a.title}</h3>
-          <p style="margin-bottom:5px; color:var(--muted); font-size:12px;">${a.min_age || 5}-${a.max_age || 12} лет · ${datesStr}</p>
+          <p style="margin-bottom:5px;color:var(--muted);font-size:12px;">${a.min_age||5}-${a.max_age||12} лет · ${nextDate} · ${a.address||''}</p>
           ${statusHtml}
-          <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra); font-size:11px;">Подробнее ↗</span></div>
-        </article>
-      `}).join('');
-      document.getElementById(containerId).innerHTML = html;
+          <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra);font-size:11px;">Подробнее ↗</span></div>
+        </article>`;
+      }).join('');
+      document.getElementById(containerId).innerHTML=html;
       window.updateCount();
     };
 
-    window.toggleFavorite = function(btn, id) {
-      const strId = String(id);
-      const active = favorites.includes(strId);
-      favorites = active ? favorites.filter(x => x !== strId) : [...favorites, strId];
-      localStorage.setItem('ryadom-favorites', JSON.stringify(favorites));
-      btn.setAttribute('aria-pressed', String(!active));
-      btn.textContent = active ? '♡' : '♥';
+    window.toggleFavorite=function(btn,id){
+      const strId=String(id);
+      const active=favorites.includes(strId);
+      favorites=active?favorites.filter(x=>x!==strId):[...favorites,strId];
+      localStorage.setItem('ryadom-favorites',JSON.stringify(favorites));
+      btn.setAttribute('aria-pressed',String(!active));
+      btn.textContent=active?'♡':'♥';
       window.updateCount();
     };
-
-    window.updateCount = function() { 
-      document.getElementById('saved-count').textContent = favorites.length; 
-      document.getElementById('tab-favs-count').textContent = favorites.length;
+    window.updateCount=function(){
+      document.getElementById('saved-count').textContent=favorites.length;
+      document.getElementById('tab-favs-count').textContent=favorites.length;
     };
 
-    window.tryBook = async function(id, title) {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) { window.openAuthModal(); localStorage.setItem('pending_booking_id', id); localStorage.setItem('pending_booking_title', title); return; }
-      window.openBookingModal(id, title);
+    window.tryBook=async function(id,title){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(!user){ window.openAuthModal(); localStorage.setItem('pending_booking_id',id); localStorage.setItem('pending_booking_title',title); return; }
+      window.openBookingModal(id,title);
     };
+    window.openAuthModal=function(){ document.getElementById('auth-modal').style.display='flex'; };
+    window.closeModal=function(id){ document.getElementById(id).style.display='none'; };
 
-    window.cancelBooking = function(bookingId) {
-      currentCancelBookingId = bookingId;
-      document.getElementById('cancel-reason').value = '';
-      document.getElementById('cancel-modal').style.display = 'flex';
-    };
-
-    document.getElementById('cancel-form').addEventListener('submit', async (e) => {
+    document.getElementById('login-btn').addEventListener('click',async e=>{
       e.preventDefault();
-      const reason = document.getElementById('cancel-reason').value;
-      if (!reason) return alert("Выберите причину");
-      const { error } = await supabaseClient.from('ryadom').update({ status: 'cancelled', cancel_reason: reason }).eq('id', currentCancelBookingId);
-      if (error) alert("Ошибка отмены: " + error.message);
-      else { window.closeModal('cancel-modal'); window.showToast('Запись отменена'); window.loadMyBookings(); window.renderGrid('catalog-grid', items); }
+      const email=document.getElementById('auth-email').value;
+      const password=document.getElementById('auth-password').value;
+      const selectedRole=document.getElementById('auth-role').value;
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+      if(error){ alert('Ошибка входа: '+error.message); return; }
+      const userRole=data.user.user_metadata.role||'parent';
+      if(userRole!==selectedRole){
+        await supabaseClient.auth.signOut();
+        alert(`Вы зарегистрированы как "${userRole==='parent'?'Родитель':'Студия'}". Выберите правильную роль.`);
+        return;
+      }
+      window.closeModal('auth-modal');
+      window.showToast('Вы вошли!');
+      window.checkAuthStatus();
+      const pendingId=localStorage.getItem('pending_booking_id');
+      if(pendingId){ window.openBookingModal(pendingId,localStorage.getItem('pending_booking_title')); localStorage.removeItem('pending_booking_id'); }
     });
-    
-    window.openAuthModal = function() { document.getElementById('auth-modal').style.display = 'flex'; };
-    window.closeModal = function(modalId) { document.getElementById(modalId).style.display = 'none'; };
 
-    document.getElementById('login-btn').addEventListener('click', async (e) => {
+    document.getElementById('register-btn').addEventListener('click',async e=>{
       e.preventDefault();
-      const email = document.getElementById('auth-email').value;
-      const password = document.getElementById('auth-password').value;
-      const selectedRole = document.getElementById('auth-role').value;
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      
-      if (error) alert("Ошибка входа: " + error.message);
-      else {
-        const userRole = data.user.user_metadata.role;
-        if (userRole !== selectedRole) {
-          alert(`Вы зарегистрированы как "${userRole === 'parent' ? 'Родитель' : 'Студия'}". Выберите правильную роль.`);
-          await supabaseClient.auth.signOut();
-          return;
-        }
+      const email=document.getElementById('auth-email').value;
+      const password=document.getElementById('auth-password').value;
+      const role=document.getElementById('auth-role').value;
+      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{role}}});
+      if(error){ alert('Ошибка регистрации: '+error.message); return; }
+      if(data.session){
         window.closeModal('auth-modal');
-        window.showToast('Вы вошли!');
+        window.showToast('Вы успешно зарегистрированы!');
         window.checkAuthStatus();
-        const pendingId = localStorage.getItem('pending_booking_id');
-        if (pendingId) { window.openBookingModal(pendingId, localStorage.getItem('pending_booking_title')); localStorage.removeItem('pending_booking_id'); }
-      }
-    });
-
-    document.getElementById('register-btn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value;
-      const password = document.getElementById('auth-password').value;
-      const role = document.getElementById('auth-role').value;
-      
-      const { data, error } = await supabaseClient.auth.signUp({ 
-        email, 
-        password, 
-        options: { data: { role: role } } 
-      });
-
-      if (error) {
-        alert("Ошибка регистрации: " + error.message);
       } else {
-        if (data.session) {
-          // Если подтверждение почты выключено в Supabase, сессия создается сразу
-          window.closeModal('auth-modal');
-          window.showToast('Вы успешно зарегистрированы!');
-          window.checkAuthStatus();
-        } else {
-          // Если включено подтверждение почты
-          alert('Аккаунт создан! Проверьте почту для подтверждения, а затем войдите.');
-        }
+        alert('Аккаунт создан! Подтвердите почту (или отключите Confirm email в Supabase), затем войдите.');
       }
     });
 
-    window.checkAuthStatus = async function() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      const logoutBtn = document.getElementById('logout-btn');
-      const userNameSpan = document.getElementById('user-name');
-
-      if (user) {
-        logoutBtn.style.display = 'inline-block';
-        const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
-        currentUserProfile = profile;
-        userNameSpan.textContent = profile?.name || user.email.split('@')[0];
-
-        if (user.user_metadata.role === 'business') {
-          document.getElementById('business-auth-warning').style.display = 'none';
-          document.getElementById('business-panel').style.display = 'block';
+    window.checkAuthStatus=async function(){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const logoutBtn=document.getElementById('logout-btn');
+      const userNameSpan=document.getElementById('user-name');
+      if(user){
+        logoutBtn.style.display='inline-block';
+        const {data:profile}=await supabaseClient.from('profiles').select('*').eq('id',user.id).single();
+        currentUserProfile=profile;
+        userNameSpan.textContent=profile?.name||user.email.split('@')[0];
+        if(user.user_metadata.role==='business'){
+          document.getElementById('business-auth-warning').style.display='none';
+          document.getElementById('business-panel').style.display='block';
           window.loadMyBusinessClasses();
           window.loadBusinessBookingsTable(user.id);
         } else {
-          document.getElementById('business-panel').style.display = 'none';
-          document.getElementById('business-auth-warning').style.display = 'block';
+          document.getElementById('business-panel').style.display='none';
+          document.getElementById('business-auth-warning').style.display='block';
         }
       } else {
-        logoutBtn.style.display = 'none';
-        userNameSpan.textContent = 'Мой выбор';
-        currentUserProfile = null;
+        logoutBtn.style.display='none';
+        userNameSpan.textContent='Мой выбор';
+        currentUserProfile=null;
       }
     };
 
-    window.loadBusinessBookingsTable = async function(studioId) {
-      const { data: classes } = await supabaseClient.from('classes').select('id, title').eq('studio_id', studioId);
-      const tbody = document.getElementById('bookings-table-body');
-      if (!classes || classes.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">У вас пока нет занятий.</td></tr>'; return; }
-
-      const classIds = classes.map(c => c.id);
-      const { data: bookings } = await supabaseClient.from('ryadom').select('*').in('class_id', classIds).order('created_at', { ascending: false });
-      if (!bookings || bookings.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="padding:15px; text-align:center;">Пока нет записей.</td></tr>'; return; }
-
-      tbody.innerHTML = bookings.map(b => {
-        const classInfo = classes.find(c => c.id === b.class_id);
-        const classDate = new Date(b.created_at).toLocaleString('ru-RU');
-        const statusStr = b.status === 'active' ? 'Активна' : b.status === 'cancelled' ? 'Отменена' : 'Завершена';
-        return `<tr style="border-bottom: 1px solid var(--line);">
-            <td style="padding:10px;">${classInfo ? classInfo.title : b.class_title}</td>
-            <td style="padding:10px;">${b.child_name} (${b.child_age})</td>
-            <td style="padding:10px;">${classDate}</td>
-            <td style="padding:10px;"><span style="background: ${b.status === 'active' ? '#e3f2e1' : (b.status === 'cancelled' ? '#f8d7da' : '#eee2e7')}; padding:4px 8px; border-radius:4px; font-size:11px;">${statusStr}</span></td>
-          </tr>`;
+    window.loadBusinessBookingsTable=async function(studioId){
+      const {data:classes}=await supabaseClient.from('classes').select('id,title').eq('studio_id',studioId);
+      const tbody=document.getElementById('bookings-table-body');
+      if(!classes||!classes.length){ tbody.innerHTML='<tr><td colspan="4" style="padding:15px;text-align:center;">У вас пока нет занятий.</td></tr>'; return; }
+      const ids=classes.map(c=>c.id);
+      const {data:bookings}=await supabaseClient.from('ryadom').select('*').in('class_id',ids).order('created_at',{ascending:false});
+      if(!bookings||!bookings.length){ tbody.innerHTML='<tr><td colspan="4" style="padding:15px;text-align:center;">Пока нет записей.</td></tr>'; return; }
+      tbody.innerHTML=bookings.map(b=>{
+        const cl=classes.find(c=>c.id===b.class_id);
+        const dt=new Date(b.created_at).toLocaleString('ru-RU');
+        const st=b.status==='active'?'Активна':(b.status==='cancelled'?'Отменена':'Завершена');
+        return `<tr style="border-bottom:1px solid var(--line);"><td style="padding:10px;">${cl?cl.title:b.class_title}</td><td style="padding:10px;">${b.child_name} (${b.child_age})</td><td style="padding:10px;">${dt}</td><td style="padding:10px;">${st}</td></tr>`;
       }).join('');
     };
 
-    window.logoutUser = async function() {
+    window.logoutUser=async function(){
       await supabaseClient.auth.signOut();
       window.showToast('Вы вышли из аккаунта');
-      setTimeout(() => location.reload(), 1000);
+      setTimeout(()=>location.reload(),800);
     };
 
-    window.openBookingModal = function(id, title) {
-      currentClassId = String(id);
-      document.getElementById('modal-class-title').textContent = title;
-      document.getElementById('booking-modal').style.display = 'flex';
+    window.openBookingModal=function(id,title){
+      currentClassId=String(id);
+      document.getElementById('modal-class-title').textContent=title;
+      document.getElementById('booking-modal').style.display='flex';
     };
 
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    document.getElementById('booking-form').addEventListener('submit',async e=>{
       e.preventDefault();
-      const name = document.getElementById('child-name').value;
-      const age = parseInt(document.getElementById('child-age').value);
-      const phone = document.getElementById('parent-phone').value;
-      const { data: { user } } = await supabaseClient.auth.getUser();
-
-      const { error } = await supabaseClient.from('ryadom').insert([{ 
-        class_id: currentClassId, class_title: document.getElementById('modal-class-title').textContent,
-        child_name: name, child_age: age, parent_phone: phone, user_email: user ? user.email : 'guest', status: 'active'
-      }]);
-
-      if (error) alert("Ошибка: " + error.message);
-      else { window.closeModal('booking-modal'); window.showToast('Вы успешно записались!'); window.renderGrid('catalog-grid', items); window.renderGrid('featured', items.slice(0, 3)); }
+      const name=document.getElementById('child-name').value;
+      const age=parseInt(document.getElementById('child-age').value);
+      const phone=document.getElementById('parent-phone').value;
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const {error}=await supabaseClient.from('ryadom').insert([{class_id:currentClassId,class_title:document.getElementById('modal-class-title').textContent,child_name:name,child_age:age,parent_phone:phone,user_email:user?user.email:'guest',status:'active'}]);
+      if(error){ alert('Ошибка: '+error.message); return; }
+      window.closeModal('booking-modal');
+      window.showToast('Вы успешно записались!');
+      window.renderGrid('catalog-grid',items);
+      window.renderGrid('featured',items.slice(0,3));
     });
 
-    window.openReviewModal = function(id, title) {
-      document.getElementById('review-class-title').textContent = title;
-      document.getElementById('review-modal').dataset.classId = String(id);
-      document.getElementById('review-modal').dataset.classTitle = title;
-      document.getElementById('review-modal').style.display = 'flex';
+    window.cancelBooking=function(id){
+      currentCancelBookingId=id;
+      document.getElementById('cancel-reason').value='';
+      document.getElementById('cancel-modal').style.display='flex';
     };
-
-    document.getElementById('review-form').addEventListener('submit', async (e) => {
+    document.getElementById('cancel-form').addEventListener('submit',async e=>{
       e.preventDefault();
-      const btn = document.getElementById('submit-review-btn');
-      btn.disabled = true; btn.textContent = 'Отправка...';
-      const rating = parseInt(document.getElementById('review-rating').value);
-      const text = document.getElementById('review-text').value;
-      const classId = document.getElementById('review-modal').dataset.classId;
-      const classTitle = document.getElementById('review-modal').dataset.classTitle;
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      
-      const fileInput = document.getElementById('review-photo');
-      let reviewImgUrl = '';
-      if (fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const fileName = `review-${Date.now()}.${file.name.split('.').pop()}`;
-        const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        if (!uploadError) { const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName); reviewImgUrl = data.publicUrl; }
-      }
-
-      const authorName = currentUserProfile?.name || (user ? user.email.split('@')[0] : 'Аноним');
-      const authorAvatar = currentUserProfile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
-
-      const { error } = await supabaseClient.from('reviews').insert([{ 
-        class_id: classId, class_title: classTitle, parent_name: authorName, avatar_url: authorAvatar, rating: rating, review_text: text, review_image_url: reviewImgUrl
-      }]);
-
-      btn.disabled = false; btn.textContent = 'Отправить';
-
-      if (error) alert("Ошибка: " + error.message);
-      else {
-        document.getElementById('review-modal').style.display = 'none';
-        document.getElementById('review-form').reset();
-        window.showToast('Спасибо за ваш отзыв!');
-        
-        const nextClasses = items.filter(i => String(i.id) !== String(classId)).slice(0, 2);
-        let recHtml = '<h3 style="margin-top:30px;">Рекомендуем попробовать еще:</h3><div class="card-grid" style="margin-top:15px;">';
-        recHtml += nextClasses.map(a => `
-          <article class="card" onclick="openActivityPage('${a.id}')">
-            <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
-            <h3>${a.title}</h3>
-            <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra); font-size:11px;">Подробнее ↗</span></div>
-          </article>
-        `).join('');
-        recHtml += '</div>';
-        document.getElementById('activity-content').innerHTML += recHtml;
-      }
+      const reason=document.getElementById('cancel-reason').value;
+      if(!reason) return alert('Выберите причину');
+      const {error}=await supabaseClient.from('ryadom').update({status:'cancelled',cancel_reason:reason}).eq('id',currentCancelBookingId);
+      if(error){ alert('Ошибка: '+error.message); return; }
+      window.closeModal('cancel-modal');
+      window.showToast('Запись отменена');
+      window.loadMyBookings();
+      window.renderGrid('catalog-grid',items);
     });
 
-    window.loadMyBookings = async function() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      const container = document.getElementById('my-bookings-list');
-      if (!user) return container.innerHTML = '<p>Войдите, чтобы увидеть записи.</p>';
-      
-      const { data, error } = await supabaseClient.from('ryadom').select('*').eq('user_email', user.email);
-      if (error || !data || data.length === 0) { container.innerHTML = '<p>Вы пока не записались ни на одно занятие.</p>'; document.getElementById('tab-bookings-count').textContent = 0; return; }
+    window.completeBooking=async function(bookingId,classId,classTitle){
+      const {error}=await supabaseClient.from('ryadom').update({status:'completed'}).eq('id',bookingId);
+      if(error){ alert('Ошибка: '+error.message); return; }
+      window.showToast('Занятие завершено! Оставьте отзыв.');
+      window.loadMyBookings();
+      setTimeout(()=>window.openReviewModal(classId,classTitle),800);
+    };
 
-      document.getElementById('tab-bookings-count').textContent = data.length;
-      container.innerHTML = data.map(b => {
-        let actionHtml = '';
-        let statusLabel = '';
-        if (b.status === 'active') {
-          statusLabel = `<span style="background:var(--sage); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Активна</span>`;
-          actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
-            <button class="text-link" style="font-size:11px; border:none; color:#3b7a35; font-weight:600;" onclick="completeBooking('${b.id}', '${b.class_id}', '${b.class_title}')">Завершить</button>`;
-        } else if (b.status === 'completed') {
-          statusLabel = `<span style="background:#e3f2e1; color:#3b7a35; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Завершено</span>`;
-          actionHtml = `<button class="text-link" style="font-size:11px; border:none; color:var(--terra);" onclick="openReviewModal('${b.class_id}', '${b.class_title}')">Оставить отзыв</button>`;
-        } else if (b.status === 'cancelled') {
-          statusLabel = `<span style="background:#f8d7da; color:#721c24; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">Отменено</span>`;
+    window.openReviewModal=function(id,title){
+      document.getElementById('review-class-title').textContent=title;
+      document.getElementById('review-modal').dataset.classId=String(id);
+      document.getElementById('review-modal').dataset.classTitle=title;
+      document.getElementById('review-modal').style.display='flex';
+    };
+
+    document.getElementById('review-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=document.getElementById('submit-review-btn');
+      btn.disabled=true; btn.textContent='Отправка...';
+      const rating=parseInt(document.getElementById('review-rating').value);
+      const text=document.getElementById('review-text').value;
+      const classId=document.getElementById('review-modal').dataset.classId;
+      const classTitle=document.getElementById('review-modal').dataset.classTitle;
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const fileInput=document.getElementById('review-photo');
+      let imgUrl='';
+      if(fileInput.files.length){
+        const file=fileInput.files[0];
+        const fileName=`review-${Date.now()}.${file.name.split('.').pop()}`;
+        const {error:up}=await supabaseClient.storage.from('avatars').upload(fileName,file);
+        if(!up){ const {data}=supabaseClient.storage.from('avatars').getPublicUrl(fileName); imgUrl=data.publicUrl; }
+      }
+      const authorName=currentUserProfile?.name||(user?user.email.split('@')[0]:'Аноним');
+      const authorAvatar=currentUserProfile?.avatar_url||`https://api.dicebear.com/7.x/bottts/svg?seed=${authorName}`;
+      const {error}=await supabaseClient.from('reviews').insert([{class_id:classId,class_title:classTitle,parent_name:authorName,avatar_url:authorAvatar,rating,review_text:text,review_image_url:imgUrl}]);
+      btn.disabled=false; btn.textContent='Отправить';
+      if(error){ alert('Ошибка: '+error.message); return; }
+      document.getElementById('review-modal').style.display='none';
+      document.getElementById('review-form').reset();
+      window.showToast('Спасибо за ваш отзыв!');
+      // Рекомендации после отзыва
+      const nextClasses=items.filter(i=>String(i.id)!==String(classId)).slice(0,3);
+      document.getElementById('activity-content').insertAdjacentHTML('beforeend',`
+        <div style="margin-top:40px;">
+          <h3>Рекомендуем попробовать ещё</h3>
+          <div class="card-grid" style="margin-top:15px;">
+            ${nextClasses.map(a=>`<article class="card" onclick="openActivityPage('${a.id}')">
+              <div class="card-photo"><img src="${a.image}"><span class="category-label">${a.category}</span></div>
+              <h3>${a.title}</h3>
+              <div class="card-foot"><strong>${a.price} ₽</strong><span style="color:var(--terra);font-size:11px;">Подробнее ↗</span></div>
+            </article>`).join('')}
+          </div>
+        </div>`);
+    });
+
+    window.loadMyBookings=async function(){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const container=document.getElementById('my-bookings-list');
+      if(!user){ container.innerHTML='<p>Войдите, чтобы увидеть записи.</p>'; return; }
+      const {data,error}=await supabaseClient.from('ryadom').select('*').eq('user_email',user.email);
+      if(error||!data||!data.length){ container.innerHTML='<p>Вы пока не записались ни на одно занятие.</p>'; document.getElementById('tab-bookings-count').textContent=0; return; }
+      document.getElementById('tab-bookings-count').textContent=data.length;
+      container.innerHTML=data.map(b=>{
+        let actionHtml='', statusLabel='';
+        if(b.status==='active'){
+          statusLabel='<span style="background:var(--sage);padding:5px 10px;border-radius:4px;font-size:11px;font-weight:bold;">Активна</span>';
+          actionHtml=`<button class="text-link" style="font-size:11px;border:none;color:var(--terra);" onclick="cancelBooking('${b.id}')">Отменить</button>
+            <button class="text-link" style="font-size:11px;border:none;color:#3b7a35;font-weight:600;" onclick="completeBooking('${b.id}','${b.class_id}','${b.class_title.replace(/'/g,"\\'")}')">Завершить</button>`;
+        } else if(b.status==='completed'){
+          statusLabel='<span style="background:#e3f2e1;color:#3b7a35;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:bold;">Завершено</span>';
+          actionHtml=`<button class="text-link" style="font-size:11px;border:none;color:var(--terra);" onclick="openReviewModal('${b.class_id}','${b.class_title.replace(/'/g,"\\'")}')">Оставить отзыв</button>`;
+        } else {
+          statusLabel='<span style="background:#f8d7da;color:#721c24;padding:5px 10px;border-radius:4px;font-size:11px;font-weight:bold;">Отменено</span>';
         }
-        return `<div style="background:#fff; border:1px solid var(--line); padding:20px; border-radius:8px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; ${b.status === 'cancelled' ? 'opacity:0.5;' : ''}">
-          <div><h3 style="margin:0 0 5px;">${b.class_title}</h3><p style="font-size:12px; margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p></div>
-          <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">${statusLabel}<div style="display:flex; gap:10px;">${actionHtml}</div></div>
+        return `<div style="background:#fff;border:1px solid var(--line);padding:20px;border-radius:8px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;${b.status==='cancelled'?'opacity:.5;':''}">
+          <div><h3 style="margin:0 0 5px;">${b.class_title}</h3><p style="font-size:12px;margin:0;">Ребёнок: ${b.child_name} (${b.child_age} лет)</p></div>
+          <div style="text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end;">${statusLabel}<div style="display:flex;gap:10px;">${actionHtml}</div></div>
         </div>`;
       }).join('');
     };
 
-    window.completeBooking = async function(bookingId, classId, classTitle) {
-      const { error } = await supabaseClient.from('ryadom').update({ status: 'completed' }).eq('id', bookingId);
-      if (error) alert("Ошибка: " + error.message);
-      else { window.showToast('Занятие завершено! Оставьте отзыв.'); window.loadMyBookings(); setTimeout(() => openReviewModal(classId, classTitle), 1000); }
-    };
-
-    window.switchCabinetTab = function(tab, el) {
-      document.querySelectorAll('.cabinet-tab').forEach(t => t.classList.remove('active'));
+    window.switchCabinetTab=function(tab,el){
+      document.querySelectorAll('.cabinet-tab').forEach(t=>t.classList.remove('active'));
       el.classList.add('active');
-      document.getElementById('cabinet-favs').style.display = 'none';
-      document.getElementById('cabinet-bookings').style.display = 'none';
-      if(tab === 'favs') document.getElementById('cabinet-favs').style.display = 'block';
-      if(tab === 'bookings') { document.getElementById('cabinet-bookings').style.display = 'block'; window.loadMyBookings(); }
+      document.getElementById('cabinet-favs').style.display='none';
+      document.getElementById('cabinet-bookings').style.display='none';
+      if(tab==='favs') document.getElementById('cabinet-favs').style.display='block';
+      if(tab==='bookings'){ document.getElementById('cabinet-bookings').style.display='block'; window.loadMyBookings(); }
     };
 
-    window.addDateToList = function() {
-      const dateVal = document.getElementById('new-date').value;
-      const timeVal = document.getElementById('new-time').value;
-      if (!dateVal || !timeVal) return alert("Выберите дату и время");
-      const formatted = `${dateVal} ${timeVal}`;
-      currentDatesArray.push(formatted);
-      const container = document.getElementById('dates-list');
-      container.innerHTML = currentDatesArray.map((d, i) => `<span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`).join('');
-      document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
-      document.getElementById('new-date').value = '';
+    window.addDateToList=function(){
+      const d=document.getElementById('new-date').value;
+      const t=document.getElementById('new-time').value;
+      if(!d||!t) return alert('Выберите дату и время');
+      const formatted=`${d} ${t}`;
+      if(!currentDatesArray.includes(formatted)) currentDatesArray.push(formatted);
+      window.renderDatesList();
+      document.getElementById('new-date').value='';
+    };
+    window.removeDate=function(i){
+      currentDatesArray.splice(i,1);
+      window.renderDatesList();
+    };
+    window.renderDatesList=function(){
+      document.getElementById('dates-list').innerHTML=currentDatesArray.map((d,i)=>
+        `<span style="background:var(--bg);border:1px solid var(--line);padding:5px 10px;border-radius:20px;font-size:12px;">${d} <span style="color:red;cursor:pointer;margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`
+      ).join('');
+      document.getElementById('dates-hidden').value=JSON.stringify(currentDatesArray);
     };
 
-    window.removeDate = function(index) { currentDatesArray.splice(index, 1); window.addDateToList(); };
-
-    window.openClassForm = function() {
-      document.getElementById('form-title').textContent = 'Новое занятие';
-      document.getElementById('edit-class-id').value = '';
+    window.openClassForm=function(){
+      document.getElementById('form-title').textContent='Новое занятие';
+      document.getElementById('edit-class-id').value='';
       document.getElementById('new-class-form').reset();
-      currentDatesArray = [];
-      document.getElementById('dates-list').innerHTML = '';
-      document.getElementById('dates-hidden').value = '';
-      document.getElementById('add-class-form').style.display = 'block';
-    };
-
-    window.editClass = async function(id) {
-      const item = items.find(i => String(i.id) === String(id));
-      if (!item) return alert("Занятие не найдено");
-      document.getElementById('form-title').textContent = 'Редактировать занятие';
-      document.getElementById('edit-class-id').value = String(id);
-      document.getElementById('new-studio-name').value = item.studio_name || 'Моя студия';
-      document.getElementById('new-title').value = item.title;
-      document.getElementById('new-category').value = item.category;
-      document.getElementById('new-address').value = item.address;
-      document.getElementById('new-desc').value = item.desc;
-      document.getElementById('new-price').value = item.price;
-      document.getElementById('new-max-seats').value = item.max_seats;
-      document.getElementById('new-min-age').value = item.min_age || 5;
-      document.getElementById('new-max-age').value = item.max_age || 12;
-      
-      currentDatesArray = Array.isArray(item.dates) ? item.dates : [item.dates];
-      document.getElementById('dates-list').innerHTML = currentDatesArray.map((d, i) => `<span style="background:var(--bg); border:1px solid var(--line); padding:5px 10px; border-radius:20px; font-size:12px;">${d} <span style="color:red; cursor:pointer; margin-left:5px;" onclick="removeDate(${i})">✕</span></span>`).join('');
-      document.getElementById('dates-hidden').value = JSON.stringify(currentDatesArray);
-      document.getElementById('add-class-form').style.display = 'block';
-    };
-
-    document.getElementById('new-class-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submit-class-btn');
-      btn.disabled = true; btn.textContent = 'Сохранение...';
-
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user) return alert('Войдите как студия!');
-      
-      const editId = document.getElementById('edit-class-id').value;
-      const maxSeats = parseInt(document.getElementById('new-max-seats').value) || 10;
-      const address = document.getElementById('new-address').value;
-      const minAge = parseInt(document.getElementById('new-min-age').value) || 5;
-      const maxAge = parseInt(document.getElementById('new-max-age').value) || 12;
-      
-      let lat = 55.560;
-      let lng = 37.535;
-      try {
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
-        const geoData = await geoRes.json();
-        if (geoData && geoData.length > 0) { lat = parseFloat(geoData[0].lat); lng = parseFloat(geoData[0].lon); }
-      } catch (err) { console.log("Ошибка геокодинга"); }
-
-      let imageUrl = document.getElementById('new-image').value;
-      const fileInput = document.getElementById('new-class-photo');
-      if (fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const fileName = `class-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
-        const { error: uploadError } = await supabaseClient.storage.from('avatars').upload(fileName, file);
-        if (uploadError) { alert("Ошибка загрузки фото: " + uploadError.message); btn.disabled = false; btn.textContent = 'Опубликовать'; return; }
-        const { data } = supabaseClient.storage.from('avatars').getPublicUrl(fileName);
-        imageUrl = data.publicUrl;
+      currentDatesArray=[];
+      window.renderDatesList();
+      businessMarker=null;
+      if(businessMap){
+        businessMap.eachLayer(l=>{ if(l instanceof L.Marker) businessMap.removeLayer(l); });
+        businessMap.setView([55.560,37.540],13);
       }
+      document.getElementById('geo-status').textContent='Нажмите «Найти на карте» или кликните по карте вручную.';
+      document.getElementById('add-class-form').style.display='block';
+    };
 
-      if (!imageUrl) imageUrl = 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+    window.editClass=function(id){
+      const item=items.find(i=>String(i.id)===String(id));
+      if(!item) return alert('Занятие не найдено');
+      document.getElementById('form-title').textContent='Редактировать занятие';
+      document.getElementById('edit-class-id').value=String(id);
+      document.getElementById('new-studio-name').value=item.studio_name||'Моя студия';
+      document.getElementById('new-title').value=item.title;
+      document.getElementById('new-category').value=item.category;
+      document.getElementById('new-address').value=item.address||'';
+      document.getElementById('new-desc').value=item.desc||'';
+      document.getElementById('new-price').value=item.price;
+      document.getElementById('new-max-seats').value=item.max_seats||10;
+      document.getElementById('new-min-age').value=item.min_age||5;
+      document.getElementById('new-max-age').value=item.max_age||12;
+      currentDatesArray=Array.isArray(item.dates)?[...item.dates]:[item.dates];
+      window.renderDatesList();
+      if(item.coords && businessMap){
+        if(businessMarker) businessMap.removeLayer(businessMarker);
+        businessMarker=L.marker(item.coords).addTo(businessMap);
+        businessMap.setView(item.coords,15);
+        document.getElementById('geo-status').textContent=`Текущие координаты: ${item.coords[0].toFixed(5)}, ${item.coords[1].toFixed(5)}`;
+      }
+      document.getElementById('add-class-form').style.display='block';
+    };
 
-      const payload = {
-        studio_name: document.getElementById('new-studio-name').value,
-        title: document.getElementById('new-title').value,
-        category: document.getElementById('new-category').value,
-        dates_array: currentDatesArray,
-        class_dates: currentDatesArray[0] || 'Уточняется',
-        address: address,
-        description: document.getElementById('new-desc').value,
-        image_url: imageUrl,
-        price: parseInt(document.getElementById('new-price').value),
-        studio_id: user.id, lat: lat, lng: lng, max_seats: maxSeats,
-        min_age: minAge, max_age: maxAge
+    // ГЕОКОДИНГ строго в Бутово/Москве
+    async function geocodeAddress(address){
+      const clean=address.trim();
+      if(!clean) return null;
+      let q=clean;
+      if(!/москва/i.test(q)) q='Москва, '+q;
+      // Ограничиваем область ЮЗАО/Бутово (viewbox + bounded=1), страна RU
+      const url=`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ru&viewbox=37.30,55.42,37.72,55.68&bounded=1&q=${encodeURIComponent(q)}`;
+      try{
+        const res=await fetch(url,{headers:{'Accept':'application/json'}});
+        const data=await res.json();
+        if(data&&data.length){
+          return {lat:parseFloat(data[0].lat),lng:parseFloat(data[0].lon),display:data[0].display_name};
+        }
+      }catch(e){ console.warn(e); }
+      return null;
+    }
+
+    window.locateAddressOnMap=async function(){
+      const address=document.getElementById('new-address').value.trim();
+      const status=document.getElementById('geo-status');
+      if(!address){ alert('Введите адрес'); return; }
+      status.textContent='Ищем адрес в Бутово/Москве...';
+      const res=await geocodeAddress(address);
+      if(!res){
+        status.textContent='Адрес не найден в Бутово/ЮЗАО. Уточните (например: Москва, ул. Грина, 11) или кликните на карту вручную.';
+        alert('Адрес не найден в Бутово. Укажите точнее (город Москва, улица, дом) или поставьте точку на карте кликом.');
+        return;
+      }
+      if(businessMarker) businessMap.removeLayer(businessMarker);
+      businessMarker=L.marker([res.lat,res.lng]).addTo(businessMap);
+      businessMap.setView([res.lat,res.lng],15);
+      status.textContent=`Найдено: ${res.display}. Координаты: ${res.lat.toFixed(5)}, ${res.lng.toFixed(5)} (можно перетащить метку)`;
+    };
+
+    // Сохранение занятия
+    document.getElementById('new-class-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=document.getElementById('submit-class-btn');
+      btn.disabled=true; btn.textContent='Сохранение...';
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(!user){ alert('Войдите как студия!'); btn.disabled=false; btn.textContent='Опубликовать'; return; }
+      const address=document.getElementById('new-address').value.trim();
+      if(!businessMarker){
+        await window.locateAddressOnMap();
+        if(!businessMarker){ alert('Не удалось определить точку. Уточните адрес или кликните на карту вручную.'); btn.disabled=false; btn.textContent='Опубликовать'; return; }
+      }
+      if(!currentDatesArray.length){ alert('Добавьте хотя бы одну дату занятия!'); btn.disabled=false; btn.textContent='Опубликовать'; return; }
+      const lat=businessMarker.getLatLng().lat;
+      const lng=businessMarker.getLatLng().lng;
+      const editId=document.getElementById('edit-class-id').value;
+      const minAge=parseInt(document.getElementById('new-min-age').value)||5;
+      const maxAge=parseInt(document.getElementById('new-max-age').value)||12;
+      const maxSeats=parseInt(document.getElementById('new-max-seats').value)||10;
+
+      let imageUrl=document.getElementById('new-image').value;
+      const fileInput=document.getElementById('new-class-photo');
+      if(fileInput.files.length){
+        const file=fileInput.files[0];
+        const fileName=`class-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
+        const {error:up}=await supabaseClient.storage.from('avatars').upload(fileName,file);
+        if(up){ alert('Ошибка загрузки фото: '+up.message); btn.disabled=false; btn.textContent='Опубликовать'; return; }
+        const {data}=supabaseClient.storage.from('avatars').getPublicUrl(fileName);
+        imageUrl=data.publicUrl;
+      }
+      if(!imageUrl) imageUrl='https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=80';
+
+      const payload={
+        studio_name:document.getElementById('new-studio-name').value,
+        title:document.getElementById('new-title').value,
+        category:document.getElementById('new-category').value,
+        dates_array:currentDatesArray,
+        class_dates:currentDatesArray[0],
+        address,
+        description:document.getElementById('new-desc').value,
+        image_url:imageUrl,
+        price:parseInt(document.getElementById('new-price').value),
+        studio_id:user.id, lat, lng, max_seats:maxSeats, min_age:minAge, max_age:maxAge
       };
 
       let error;
-      if (editId) { const res = await supabaseClient.from('classes').update(payload).eq('id', editId); error = res.error; }
-      else { const res = await supabaseClient.from('classes').insert([payload]); error = res.error; }
-
-      btn.disabled = false; btn.textContent = 'Сохранить';
-      if (error) alert("Ошибка БД: " + error.message);
-      else {
-        window.showToast('Занятие сохранено!');
-        document.getElementById('new-class-form').reset();
-        document.getElementById('add-class-form').style.display = 'none';
-        window.loadClassesFromDB();
-      }
-    });
-
-    window.loadClassesFromDB = async function() {
-      const { data, error } = await supabaseClient.from('classes').select('*');
-      if (!error && data) {
-        const dbItems = data.map(c => ({
-          id: String(c.id), title: c.title, studio_name: c.studio_name || 'Студия', category: c.category, image: c.image_url, 
-          price: c.price, coords: [c.lat || 55.560, c.lng || 37.535], max_seats: c.max_seats || 10,
-          dates: c.dates_array || [c.class_dates], address: c.address, desc: c.description,
-          min_age: c.min_age || 5, max_age: c.max_age || 12
-        }));
-        items = [...defaultItems, ...dbItems]; 
-        window.renderGrid('featured', items.slice(0, 3));
-        if(document.getElementById('page-catalog').classList.contains('active')) window.applyFilters();
-      }
-    };
-
-    document.addEventListener("DOMContentLoaded", () => {
-      window.loadClassesFromDB();
-      window.checkAuthStatus();
-      map = L.map('map').setView([55.560, 37.535], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-      businessMap = L.map('business-map-picker').setView([55.560, 37.535], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
-      businessMap.on('click', function(e) {
-        if (businessMarker) businessMap.removeLayer(businessMarker);
-        businessMarker = L.marker(e.latlng).addTo(businessMap);
-      });
-    });
-
-    window.buildRouteToStudio = function(lat, lng, name) {
-      const routeMapDiv = document.getElementById('route-map');
-      routeMapDiv.style.display = 'block';
-      const routeMap = L.map('route-map').setView([lat, lng], 15);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(routeMap);
-      L.marker([lat, lng]).addTo(routeMap).bindPopup(name).openPopup();
-
-      if (!navigator.geolocation) return alert("Геолокация не поддерживается.");
-      navigator.geolocation.getCurrentPosition(pos => {
-        const userCoords = [pos.coords.latitude, pos.coords.longitude];
-        const url = `https://router.project-osrm.org/route/v1/foot/${userCoords[1]},${userCoords[0]};${lng},${lat}?overview=full&geometries=geojson`;
-        fetch(url).then(r => r.json()).then(data => {
-          if (data.code !== 'Ok') return alert('Не удалось построить маршрут.');
-          const route = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-          const routeLayer = L.polyline(route, {color: '#a3637d', weight: 5}).addTo(routeMap);
-          routeMap.fitBounds(routeLayer.getBounds(), {padding: [20, 20]});
-          L.circleMarker(userCoords, {color: '#735263', fillColor: '#735263', fillOpacity: 1, radius: 8}).addTo(routeMap).bindPopup('Вы здесь');
-          const time = Math.ceil(data.routes[0].duration / 60);
-          window.showToast(`Маршрут построен! Время в пути: ~${time} мин.`);
-        });
-      }, () => { alert("Разрешите доступ к геолокации."); });
-    };
-
-    window.openAIBot = function() {
-      document.getElementById('ai-step-1').style.display = 'block';
-      document.getElementById('ai-step-2').style.display = 'none';
-      document.getElementById('ai-result').style.display = 'none';
-      document.getElementById('ai-modal').style.display = 'flex';
-    };
-
-    window.aiNextStep = function(step) {
-      document.getElementById('ai-step-1').style.display = step === 1 ? 'block' : 'none';
-      document.getElementById('ai-step-2').style.display = step === 2 ? 'block' : 'none';
-    };
-
-    window.aiFindResult = function() {
-      const age = parseInt(document.getElementById('ai-age').value) || 7;
-      const interest = document.getElementById('ai-interest').value;
-      
-      // Фильтрация по возрасту и интересам
-      let matches = items.filter(i => {
-        const matchInterest = i.category === interest;
-        const matchAge = age >= (i.min_age || 5) && age <= (i.max_age || 12);
-        return matchInterest && matchAge;
-      });
-
-      if (matches.length === 0) {
-        matches = items.filter(i => age >= (i.min_age || 5) && age <= (i.max_age || 12));
-      }
-      if (matches.length === 0) {
-        matches = items.slice(0, 3);
-      }
-      matches = matches.slice(0, 3);
-
-      let html = '';
-      matches.forEach(bestMatch => {
-        html += `<div style="background:var(--bg); border-radius:12px; padding:15px; margin-bottom:15px; text-align:left; display:flex; gap:15px; cursor:pointer;" onclick="closeModal('ai-modal'); openActivityPage('${bestMatch.id}')">
-          <img src="${bestMatch.image}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0;">
-          <div><h4 style="margin:0 0 5px;">${bestMatch.title}</h4><p style="font-size:12px; color:var(--muted); margin-bottom:5px;">${bestMatch.min_age || 5}-${bestMatch.max_age || 12} лет · ${bestMatch.address}</p><b style="font-size:13px;">${bestMatch.price} ₽</b></div>
-        </div>`;
-      });
-      document.getElementById('ai-result-cards').innerHTML = html;
-      document.getElementById('ai-step-1').style.display = 'none';
-      document.getElementById('ai-step-2').style.display = 'none';
-      document.getElementById('ai-result').style.display = 'block';
-    };
-
-    window.showToast = function(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.opacity = '1';
-      el.style.transform = 'translate(-50%, 0)';
-      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 15px)'; }, 3000);
-    };
-
-    window.checkBusinessAuth = async function() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      if (!user || user.user_metadata.role !== 'business') {
-        document.getElementById('business-auth-warning').style.display = 'block';
-        document.getElementById('business-panel').style.display = 'none';
+      if(editId){
+        const res=await supabaseClient.from('classes').update(payload).eq('id',editId);
+        error=res.error;
       } else {
-        document.getElementById('business-auth-warning').style.display = 'none';
-        document.getElementById('business-panel').style.display = 'block';
+        const res=await supabaseClient.from('classes').insert([payload]);
+        error=res.error;
+      }
+      btn.disabled=false; btn.textContent='Сохранить';
+      if(error){ alert('Ошибка БД: '+error.message); return; }
+      window.showToast('Занятие сохранено!');
+      document.getElementById('new-class-form').reset();
+      document.getElementById('add-class-form').style.display='none';
+      window.loadClassesFromDB();
+    });
+
+    window.loadClassesFromDB=async function(){
+      const {data,error}=await supabaseClient.from('classes').select('*');
+      if(!error&&data){
+        const dbItems=data.map(c=>({
+          id:String(c.id), title:c.title, studio_name:c.studio_name||'Студия', category:c.category,
+          image:c.image_url, price:c.price, coords:[c.lat||55.560,c.lng||37.540], max_seats:c.max_seats||10,
+          dates:(Array.isArray(c.dates_array)&&c.dates_array.length?c.dates_array:[c.class_dates]).filter(Boolean),
+          address:c.address||'', desc:c.description||'', min_age:c.min_age||5, max_age:c.max_age||12
+        }));
+        items=[...defaultItems,...dbItems];
+        window.renderGrid('featured',items.slice(0,3));
+        if(document.getElementById('page-catalog').classList.contains('active')) window.applyFilters();
+        if(catalogMap){ catalogMap.eachLayer(l=>{if(l instanceof L.Marker) catalogMap.removeLayer(l);}); items.forEach(it=>L.marker(it.coords).addTo(catalogMap).bindPopup(it.title)); }
+      }
+    };
+
+    window.buildRouteToStudio=function(lat,lng,name){
+      const div=document.getElementById('route-map');
+      div.style.display='block';
+      if(routeMapInstance) routeMapInstance.remove();
+      routeMapInstance=L.map('route-map').setView([lat,lng],15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(routeMapInstance);
+      L.marker([lat,lng]).addTo(routeMapInstance).bindPopup(name).openPopup();
+      if(!navigator.geolocation) return alert('Геолокация не поддерживается');
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const u=[pos.coords.latitude,pos.coords.longitude];
+        const url=`https://router.project-osrm.org/route/v1/foot/${u[1]},${u[0]};${lng},${lat}?overview=full&geometries=geojson`;
+        fetch(url).then(r=>r.json()).then(data=>{
+          if(data.code!=='Ok') return alert('Не удалось построить маршрут');
+          const route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+          const layer=L.polyline(route,{color:'#a3637d',weight:5}).addTo(routeMapInstance);
+          routeMapInstance.fitBounds(layer.getBounds(),{padding:[20,20]});
+          L.circleMarker(u,{color:'#735263',fillColor:'#735263',fillOpacity:1,radius:8}).addTo(routeMapInstance).bindPopup('Вы здесь');
+          window.showToast(`Время в пути: ~${Math.ceil(data.routes[0].duration/60)} мин.`);
+        });
+      },()=>alert('Разрешите геолокацию'));
+    };
+
+    window.openAIBot=function(){
+      document.getElementById('ai-step-1').style.display='block';
+      document.getElementById('ai-step-2').style.display='none';
+      document.getElementById('ai-result').style.display='none';
+      document.getElementById('ai-modal').style.display='flex';
+    };
+    window.aiNextStep=function(s){
+      document.getElementById('ai-step-1').style.display=s===1?'block':'none';
+      document.getElementById('ai-step-2').style.display=s===2?'block':'none';
+    };
+    window.aiFindResult=function(){
+      const age=parseInt(document.getElementById('ai-age').value)||7;
+      const interest=document.getElementById('ai-interest').value;
+      let matches=items.filter(i=>{
+        const okAge=age>=(i.min_age||5)&&age<=(i.max_age||12);
+        const okCat=(i.category===interest)||(interest==='Рисование'&&i.category==='Глина');
+        return okAge&&okCat;
+      });
+      if(!matches.length) matches=items.filter(i=>age>=(i.min_age||5)&&age<=(i.max_age||12)).slice(0,3);
+      if(!matches.length) matches=items.slice(0,3);
+      matches=matches.slice(0,3);
+      document.getElementById('ai-result-cards').innerHTML=matches.map(m=>`
+        <div style="background:var(--bg);border-radius:12px;padding:15px;margin-bottom:15px;display:flex;gap:15px;cursor:pointer;" onclick="closeModal('ai-modal');openActivityPage('${m.id}')">
+          <img src="${m.image}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+          <div><h4 style="margin:0 0 5px;">${m.title}</h4><p style="font-size:12px;color:var(--muted);margin-bottom:5px;">${m.min_age||5}-${m.max_age||12} лет · ${m.address}</p><b style="font-size:13px;">${m.price} ₽</b></div>
+        </div>`).join('');
+      document.getElementById('ai-step-1').style.display='none';
+      document.getElementById('ai-step-2').style.display='none';
+      document.getElementById('ai-result').style.display='block';
+    };
+
+    window.showToast=function(msg){
+      const el=document.getElementById('toast');
+      el.textContent=msg; el.style.opacity='1'; el.style.transform='translate(-50%,0)';
+      setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translate(-50%,15px)'; },3000);
+    };
+
+    window.checkBusinessAuth=async function(){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(!user||user.user_metadata.role!=='business'){
+        document.getElementById('business-auth-warning').style.display='block';
+        document.getElementById('business-panel').style.display='none';
+      } else {
+        document.getElementById('business-auth-warning').style.display='none';
+        document.getElementById('business-panel').style.display='block';
         window.loadMyBusinessClasses();
         window.loadBusinessBookingsTable(user.id);
       }
     };
 
-    window.loadMyBusinessClasses = async function() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      const { data } = await supabaseClient.from('classes').select('*').eq('studio_id', user.id);
-      document.getElementById('my-classes-list').innerHTML = (data || []).map(c => `
-        <div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-          <b>${c.title}</b> 
-          <div><span>${c.price} ₽</span><button class="text-link" style="margin-left:15px; font-size:11px; border:none;" onclick="editClass('${c.id}')">Редактировать</button></div>
-        </div>
-      `).join('') || '<p>У вас пока нет занятий.</p>';
+    window.loadMyBusinessClasses=async function(){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      const {data}=await supabaseClient.from('classes').select('*').eq('studio_id',user.id);
+      document.getElementById('my-classes-list').innerHTML=(data||[]).map(c=>`
+        <div style="background:#fff;padding:15px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <b>${c.title}</b>
+          <div><span>${c.price} ₽</span><button class="text-link" style="margin-left:15px;font-size:11px;border:none;" onclick="editClass('${c.id}')">Редактировать</button></div>
+        </div>`).join('')||'<p>У вас пока нет занятий.</p>';
     };
 
-    supabaseClient.auth.onAuthStateChange(() => window.checkAuthStatus());
+    document.addEventListener('DOMContentLoaded',()=>{
+      window.loadClassesFromDB();
+      window.checkAuthStatus();
+      businessMap=L.map('business-map-picker').setView([55.560,37.540],13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(businessMap);
+      businessMap.on('click',e=>{
+        if(businessMarker) businessMap.removeLayer(businessMarker);
+        businessMarker=L.marker(e.latlng,{draggable:true}).addTo(businessMap);
+        businessMarker.on('dragend',()=>{
+          const ll=businessMarker.getLatLng();
+          document.getElementById('geo-status').textContent=`Точка: ${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`;
+        });
+        document.getElementById('geo-status').textContent=`Точка выбрана: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      });
+      // Ограничиваем карту выбора адреса Бутово/ЮЗАО
+      businessMap.setMaxBounds([[55.40,37.25],[55.70,37.75]]);
+    });
+
+    supabaseClient.auth.onAuthStateChange(()=>window.checkAuthStatus());
   </script>
 </body>
 </html>
