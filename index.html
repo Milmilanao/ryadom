@@ -475,7 +475,6 @@
       const tomorrow=new Date(today); tomorrow.setDate(tomorrow.getDate()+1);
 
       let filtered=items.filter(i=>{
-        // Только будущие занятия (у которых есть хотя бы одна дата >= сегодня)
         const futureDates=(Array.isArray(i.dates)?i.dates:[i.dates]).map(parseDT).filter(Boolean).filter(d=>d>=today);
         if(futureDates.length===0) return false;
 
@@ -488,7 +487,7 @@
         if(distance!=='all'){
           if(!userLocation) return false;
           const dist=getDistanceInMeters(userLocation[0],userLocation[1],i.coords[0],i.coords[1]);
-          matchDist=dist<=parseInt(distance)*80; // 5 мин ~400м, 10 ~800м, 15 ~1200м
+          matchDist=dist<=parseInt(distance)*80;
         }
         return matchInt && matchTime && matchDist;
       });
@@ -751,7 +750,6 @@
       document.getElementById('review-modal').style.display='none';
       document.getElementById('review-form').reset();
       window.showToast('Спасибо за ваш отзыв!');
-      // Рекомендации после отзыва
       const nextClasses=items.filter(i=>String(i.id)!==String(classId)).slice(0,3);
       document.getElementById('activity-content').insertAdjacentHTML('beforeend',`
         <div style="margin-top:40px;">
@@ -861,13 +859,11 @@
       document.getElementById('add-class-form').style.display='block';
     };
 
-    // ГЕОКОДИНГ строго в Бутово/Москве
     async function geocodeAddress(address){
       const clean=address.trim();
       if(!clean) return null;
       let q=clean;
       if(!/москва/i.test(q)) q='Москва, '+q;
-      // Ограничиваем область ЮЗАО/Бутово (viewbox + bounded=1), страна RU
       const url=`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ru&viewbox=37.30,55.42,37.72,55.68&bounded=1&q=${encodeURIComponent(q)}`;
       try{
         const res=await fetch(url,{headers:{'Accept':'application/json'}});
@@ -896,7 +892,6 @@
       status.textContent=`Найдено: ${res.display}. Координаты: ${res.lat.toFixed(5)}, ${res.lng.toFixed(5)} (можно перетащить метку)`;
     };
 
-    // Сохранение занятия
     document.getElementById('new-class-form').addEventListener('submit',async e=>{
       e.preventDefault();
       const btn=document.getElementById('submit-class-btn');
@@ -983,7 +978,7 @@
       if(!navigator.geolocation) return alert('Геолокация не поддерживается');
       navigator.geolocation.getCurrentPosition(pos=>{
         const u=[pos.coords.latitude,pos.coords.longitude];
-        const url=`https://router.project-osrm.org/route/v1/foot/${u[1]},${u[0]};${lng},${lat}?overview=full&geometries=geojson`;
+        const url=`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${u[1]},${u[0]};${lng},${lat}?overview=full&geometries=geojson`;
         fetch(url).then(r=>r.json()).then(data=>{
           if(data.code!=='Ok') return alert('Не удалось построить маршрут');
           const route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
@@ -1069,7 +1064,6 @@
         });
         document.getElementById('geo-status').textContent=`Точка выбрана: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
       });
-      // Ограничиваем карту выбора адреса Бутово/ЮЗАО
       businessMap.setMaxBounds([[55.40,37.25],[55.70,37.75]]);
     });
 
